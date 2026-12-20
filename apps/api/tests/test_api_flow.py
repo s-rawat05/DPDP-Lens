@@ -292,3 +292,33 @@ def test_paper_edit_step(owner, monkeypatch, sse) -> None:
     assert owner.patch(f"/api/scans/{scan_id}", json={"signal_overrides": {"bogus": "true"}}).status_code == 400
     r = owner.post(f"/api/scans/{scan_id}/rescan", json={})
     assert r.status_code == 400 and "upload" in r.json()["detail"]
+
+
+def test_paper_title_from_heading_and_photo_error(owner, monkeypatch, sse) -> None:
+    """The OCR heading names a paper scan (file name only as fallback); unreadable photos get a photo message."""
+    pytest.importorskip("app.classify.keyword_fallback")
+    from app.schemas.form import FormField, NormalisedForm, SourceType
+    from app.security import uploads
+    from app.services import external
+    from app.services.scan_job import PHOTO_FAILED
+
+    monkeypatch.setattr(external, "sniff_upload", lambda data, filename: uploads.UploadInfo(
+        mime="image/png", kind="image", size=len(data)))
+    untitled = NormalisedForm(source_type=SourceType.paper, title="", fields=[
+        FormField(field_id="p1", position=0, label="Name")]).with_hash()
+    monkeypatch.setattr(external, "ocr_paper", lambda data, filename, title, llm: (untitled, []))
+    r = owner.post("/api/scans", data={"source_type": "paper"},
+                   files={"file": ("volunteer_form.png", b"\x89PNG fake bytes", "image/png")})
+    scan_id = r.json()["scan_id"]
+    assert ("status", {"status": "awaiting_review"}) in sse(owner, scan_id)
+    assert owner.get(f"/api/scans/{scan_id}").json()["title"] == "volunteer_form"
+
+    def broken(data, filename, title, llm):
+        raise RuntimeError("tesseract timed out")
+
+    monkeypatch.setattr(external, "ocr_paper", broken)
+    r = owner.post("/api/scans", data={"source_type": "paper"},
+                   files={"file": ("blurry.png", b"\x89PNG fake bytes", "image/png")})
+    scan_id = r.json()["scan_id"]
+    assert ("status", {"status": "error"}) in sse(owner, scan_id)
+    assert owner.get(f"/api/scans/{scan_id}").json()["error"] == PHOTO_FAILED

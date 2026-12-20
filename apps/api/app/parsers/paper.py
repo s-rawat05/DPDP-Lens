@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import logging
+import os
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
@@ -106,6 +107,9 @@ def _ocr_tesseract(img: Image.Image, lang: str) -> list[list[Word]]:
     import pytesseract
     from pytesseract import Output
 
+    # Tesseract's OpenMP threads make it 20-30x slower when the CPU is busy (the API and the
+    # worker run several jobs at once); one thread per call keeps it around a second.
+    os.environ.setdefault("OMP_THREAD_LIMIT", "1")
     d = pytesseract.image_to_data(img, lang=lang, output_type=Output.DICT, timeout=90)
     lines: dict[tuple[int, int, int], list[Word]] = {}
     for i, text in enumerate(d["text"]):

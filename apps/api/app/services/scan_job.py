@@ -21,6 +21,7 @@ from app.services.scans import add_event, find_or_create_form, new_scan, set_sta
 
 log = logging.getLogger(__name__)
 READ_FAILED = "We couldn't read this form. Please check the link and try again."
+PHOTO_FAILED = "We couldn't read this photo. Try a sharper, flatter picture."
 LABEL_FAILED = "Something went wrong while labelling this form. Please try again."
 
 
@@ -86,7 +87,10 @@ def run_scan(scan_id: str) -> None:
                 fail(sid, "The uploaded file has expired. Please upload it again.")
                 return
             data, filename = upload
-            form, warnings = external.ocr_paper(data, filename, title=PurePath(filename).stem[:120], llm=llm)
+            # Title from the form's own heading (OCR); the file name is only a fallback.
+            form, warnings = external.ocr_paper(data, filename, title="", llm=llm)
+            if not form.title.strip():
+                form.title = PurePath(filename).stem[:120]
             del data, upload  # the original upload is not kept anywhere
         else:
             form = external.fetch_google_form(url or "")
@@ -95,7 +99,7 @@ def run_scan(scan_id: str) -> None:
         return
     except Exception as exc:  # noqa: BLE001 - shown to the user as a plain message
         log.error("Scan %s: parsing failed (%s)", sid, type(exc).__name__)
-        fail(sid, READ_FAILED)
+        fail(sid, PHOTO_FAILED if source_type == SourceType.paper.value else READ_FAILED)
         return
     classify_scan(sid, form, llm=llm, warnings=warnings)
 
