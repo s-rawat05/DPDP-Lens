@@ -125,10 +125,18 @@ def quote_in_form(quote: str | None, form: NormalisedForm) -> bool   # verbatim 
 # app/classify/llm_labeller.py
 def classify_with_llm(form: NormalisedForm, llm: LLMClient) -> LLMClassification   # form text wrapped as data
 # app/classify/service.py
-def classify_form(form: NormalisedForm, *, llm: LLMClient | None = None, settings: Settings | None = None) -> ClassificationResult
+def classify_form(form: NormalisedForm, *, llm: LLMClient | None = None, settings: Settings | None = None,
+                  cache: LLMCache | None = None) -> ClassificationResult
     # LLM (if any) + keyword detectors; evidence must be verbatim; disagreement -> "unclear"; any LLM failure -> keyword fallback + warning
 def suggest_purpose(form: NormalisedForm) -> Purpose | None          # keyword heuristic (LLM optional)
+# app/llm/cache.py
+class LLMCache(Protocol): def get(key) -> str | None; def set(key, value) -> None
+class MemoryCache(max_items=256)    # thread-safe LRU; app.db.llm_cache.DbLLMCache is the DB-backed one
+def make_cache_key(*, llm_name, prompt_version, schema_name, structure_hash) -> str
 ```
+`classify_keywords` also fills every signal from the deterministic detectors (source `keyword`).
+The Anthropic client uses structured outputs (`output_config.format` json_schema), `effort` low and
+server-side refusal fallbacks; it sends no sampling parameters (current models reject them).
 
 ### 3.4 rules (rules owner)
 ```python
@@ -174,10 +182,13 @@ should 8 / advisory 3 per failed rule, field rules capped at 2 deductions per ru
 ### 3.5 fix (fix owner)
 ```python
 # app/fix/form_fixer.py
-def build_corrected_form(form: NormalisedForm, report: CheckReport, ruleset: RuleSet) -> CorrectedForm
+def build_corrected_form(form: NormalisedForm, report: CheckReport, ruleset: RuleSet | None = None, *,
+                         field_purposes: dict[str, str] | None = None) -> CorrectedForm
 # app/fix/notice_builder.py
 def build_notice_slots(form, report, org: OrgProfile, *, notice_url, withdraw_url, request_url,
-                       deletion_date: date, field_purposes: dict[str,str]) -> NoticeSlots
+                       deletion_date: date | None = None, field_purposes: dict[str,str] | None = None,
+                       purpose: str | None = None, corrected_form: CorrectedForm | None = None,
+                       ruleset=None) -> NoticeSlots    # deletion_date defaults to today + org.default_retention_days
 def render_notice(slots: NoticeSlots, lang: Literal["en","hi"], *, llm: LLMClient | None = None) -> NoticeDocument
 def rule3_coverage(notice: NoticeDocument, slots: NoticeSlots) -> Rule3Coverage
 def notice_version_hash(en: NoticeDocument, hi: NoticeDocument) -> str
@@ -188,7 +199,8 @@ async def notice_pdf(notice_en: NoticeDocument, notice_hi: NoticeDocument, *, ti
 # app/fix/service.py
 def build_fix_bundle(form, report, org: OrgProfile, *, notice_url, withdraw_url, request_url,
                      deletion_date: date | None = None, field_purposes: dict[str,str] | None = None,
-                     llm: LLMClient | None = None) -> FixBundle
+                     llm: LLMClient | None = None, purpose: str | None = None, ruleset=None) -> FixBundle
+    # pass the scan's confirmed purpose, otherwise the notice reports it as missing
 ```
 
 ### 3.6 legal + ask (legal owner)
@@ -197,17 +209,25 @@ def build_fix_bundle(form, report, org: OrgProfile, *, notice_url, withdraw_url,
 # app/ask/clauses.py
 def load_clauses(path: Path | None = None) -> list[Clause]                       # from legal/clauses.json (cached)
 def lookup_clause(instrument: str, provision: str) -> Clause | None              # exact, then parent fallback
+def lookup_ref(instrument: str, provision: str, note: str | None = None) -> Clause | None   # uses the note, e.g. "Part A, item 1"
+def get_clause(clause_id: str) -> Clause | None ; def family_ids(clause_id: str) -> list[str]   # self + parent + children
 def normalise_provision(p: str) -> str                                           # "Sec 6(1)" -> "Section 6(1)"
 # app/llm/embeddings.py
 class Embedder(Protocol): name: str; dim: int; def embed(self, texts: list[str]) -> list[list[float]]
 def get_embedder(settings: Settings | None = None) -> Embedder                   # hash | sentence_transformers | ollama | openai_compat
 # app/ask/search.py
-def search_clauses(query: str, *, k: int = 3, session=None, embedder=None, exclude_ids=()) -> list[ClauseHit]
-    # pgvector cosine (<=>) when a DB session is given, else in-memory cosine over clauses.json
+def search_clauses(query: str, *, k: int = 3, session=None, embedder=None, exclude_ids=()) -> list[tuple[Clause, float]]
+    # pgvector cosine (<=>) when a DB session is given, else in-memory; hybrid with BM25/coverage so the hash embedder works
+def related_clauses(rule_refs_clause_ids, text, k=3, *, session=None, embedder=None) -> list[tuple[Clause, float]]
+def index_clauses(session, embedder=None) -> int        # upserts clauses + embeddings; caller commits
 # app/ask/answer.py
 def answer_question(question: str, *, session=None, llm: LLMClient | None = None, embedder=None) -> AskAnswer
     # answers ONLY from retrieved clauses; cites provisions; "I couldn't find this in the Act or Rules." when nothing relevant
 ```
+
+Clause ids: `act:section-N`, `act:section-N(k)`, `act:section-2(x)`, `act:schedule`, `rules:rule-N`,
+`rules:rule-N(k)`, `rules:schedule-N` (provision "First Schedule"…), `rules:schedule-4-part-a-item-N`,
+`rod:order`. `Clause.parent` is the parent clause **id**.
 
 ## 4. Data model (YSQL / PostgreSQL)
 
@@ -229,3 +249,18 @@ scan per form. Each transition writes a `scan_events` row that the SSE endpoint 
 * Every user-visible message is plain English (Hindi where specified); no stack traces in API errors.
 * Logs never contain full prompts or personal data.
 * Every report, notice and export carries: "DPDP Lens is a compliance aid, not legal advice."
+
+## 7. Web app (apps/web)
+
+* Routes: `/login`, `/signup`, `/` dashboard, `/scan/new` (`?type=paper`), `/scans/:id` (progress, review,
+  website site view), `/reports`, `/reports/:id`, `/fixes/:id`, `/ledger` (`?tab=requests|consents|inbox`),
+  `/rules` (`?q=`), `/rules/:ruleId`, `/org`, `/notices`, `/settings`, `/p/:orgSlug/n/:noticeId` (public, no
+  layout, no auth). Every page default-exports its component and is lazy-loaded in `src/App.tsx`.
+* Shared UI lives in `src/ui` (GlassCard, ArtTile, Pill, PillInput, Button, IconButton, Orb, StatusPill,
+  ScoreRing, Drawer, Stepper, Tabs, Select, Toggle, fields, Empty/Error/Loading states, Skeleton, Toast,
+  CopyButton, Badge, Disclaimer, NoticeMarkdown, SectionLabel). Data hooks: `src/api/hooks` (TanStack Query);
+  `useScanEvents(id)` wraps the SSE stream.
+* `dangerouslySetInnerHTML` / `innerHTML` are blocked by ESLint; notices render through `NoticeMarkdown`.
+* Strings: `src/strings.ts` (+ `src/strings/scanFlow.ts`, `src/strings/admin.ts`, re-exported).
+* Primary buttons with text use `--accent-strong` (#C94A17, 4.7:1 with white); `--accent` (#F26B3A) stays the
+  brand colour for icons, rings and the orb.

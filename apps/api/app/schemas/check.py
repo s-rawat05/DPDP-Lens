@@ -61,7 +61,7 @@ class FixAction(StrEnum):
     keep = "keep"
     remove = "remove"
     make_optional = "make_optional"
-    replace = "replace"
+    replace = "replace"  # type: ignore[assignment]  # enum member named like str.replace
     state_purpose = "state_purpose"
     justify = "justify"
 

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- SAMPLE page built for DPDP Lens parser tests. Not a real organisation. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Contact us - Sample Coaching Centre (sample)</title></head>
+<body>
+<nav><a href="/">Home</a> <a href="/courses">Courses</a> <a href="/contact">Contact</a></nav>
+<main>
+  <h2>Book a free demo class</h2>
+  <p>Fill in this form and our counsellor will call you within two working days.</p>
+  <form id="demo" action="/submit" method="post">
+    <input type="hidden" name="csrfmiddlewaretoken" value="abc123">
+    <div class="hp" style="display:none"><label for="website">Website</label><input id="website" name="website_hp" type="text"></div>
+    <label for="full-name">Full name *</label>
+    <input id="full-name" name="full_name" type="text" required>
+    <label>Email address <input name="email" type="email" required aria-describedby="email-help"></label>
+    <small id="email-help">We will send the class link here.</small>
+    <input name="mobile" type="tel" aria-label="Mobile number" required placeholder="10-digit mobile">
+    <span id="city-label">City</span><input name="city" aria-labelledby="city-label">
+    <input name="school" placeholder="School / college name">
+    <input name="parent_name">
+    <input name="dob" type="text" autocomplete="bday" aria-label="Birthday">
+    <label for="course">Course</label>
+    <select id="course" name="course">
+      <option value="">Select a course</option>
+      <option value="jee">JEE Main</option>
+      <option value="neet">NEET</option>
+      <option value="found">Foundation (Class 8-10)</option>
+    </select>
+    <fieldset>
+      <legend>Preferred batch</legend>
+      <input type="radio" id="b-m" name="batch" value="morning"><label for="b-m">Morning</label>
+      <input type="radio" id="b-e" name="batch" value="evening"><label for="b-e">Evening</label>
+      <input type="radio" id="b-w" name="batch" value="weekend"><label for="b-w">Weekend</label>
+    </fieldset>
+    <p>How did you hear about us?</p>
+    <label><input type="checkbox" name="source[]" value="friend"> A friend</label>
+    <label><input type="checkbox" name="source[]" value="social"> Social media</label>
+    <label><input type="checkbox" name="source[]" value="ad"> Newspaper advert</label>
+    <label for="msg">Message</label>
+    <textarea id="msg" name="message"></textarea>
+    <p class="notice">We use your details only to arrange the demo class. Read our <a href="/privacy-policy">privacy policy</a>.</p>
+    <label><input type="checkbox" name="consent" checked> I agree to the privacy policy and to be contacted by phone.</label>
+    <label><input type="checkbox" name="offers"> Send me offers and updates</label>
+    <button type="submit">Book my class</button>
+    <input type="submit" value="Send">
+  </form>
+</main>
+<footer>
+  <a href="/privacy-policy">Privacy Policy</a>
+  <a href="/grievance">Grievance Officer</a>
+  <a href="mailto:dpo@sample-coaching.example">Email our DPO</a>
+  <a href="/careers">Careers</a>
+</footer>
+</body>
+</html>

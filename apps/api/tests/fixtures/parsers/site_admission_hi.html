@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- नमूना (SAMPLE) पेज: DPDP Lens पार्सर परीक्षण के लिए बनाया गया। कोई वास्तविक संस्था नहीं। -->
+<html lang="hi">
+<head><meta charset="utf-8"><title>प्रवेश पंजीकरण - नमूना विद्यालय</title></head>
+<body>
+<h1>प्रवेश पंजीकरण फ़ॉर्म (नमूना)</h1>
+<p>कृपया विद्यार्थी की जानकारी भरें। यह जानकारी केवल प्रवेश प्रक्रिया के लिए उपयोग की जाएगी।</p>
+<form action="/hi/apply" method="post">
+  <label for="naam">विद्यार्थी का पूरा नाम</label>
+  <input id="naam" name="naam" required>
+  <label for="mob">मोबाइल नंबर</label>
+  <input id="mob" name="mobile" type="tel" required>
+  <label for="dob">जन्म तिथि</label>
+  <input id="dob" name="dob" type="date" required>
+  <div role="radiogroup" aria-label="लिंग">
+    <input type="radio" id="g1" name="ling" value="m"><label for="g1">पुरुष</label>
+    <input type="radio" id="g2" name="ling" value="f"><label for="g2">महिला</label>
+    <input type="radio" id="g3" name="ling" value="o"><label for="g3">अन्य</label>
+  </div>
+  <label for="kaksha">कक्षा</label>
+  <select id="kaksha" name="kaksha"><option value="">चुनें</option><option>कक्षा 9</option><option>कक्षा 11</option></select>
+  <label for="photo">फ़ोटो अपलोड करें</label>
+  <input id="photo" name="photo" type="file">
+  <label><input type="checkbox" name="sahmati" required> मैं गोपनीयता सूचना पढ़कर अपनी सहमति देता/देती हूँ।</label>
+  <button type="submit">जमा करें</button>
+</form>
+<footer>
+  <a href="/hi/gopniyata">गोपनीयता नीति</a>
+  <a href="/hi/shikayat">शिकायत अधिकारी</a>
+  <a href="/hi/sampark">संपर्क करें</a>
+</footer>
+</body>
+</html>

@@ -11,7 +11,7 @@ class FieldChangeKind(StrEnum):
     keep = "keep"
     remove = "remove"
     make_optional = "make_optional"
-    replace = "replace"
+    replace = "replace"  # type: ignore[assignment]  # enum member named like str.replace
     add = "add"
     edit = "edit"  # e.g. untick a pre-ticked consent box, add help text stating the purpose
 

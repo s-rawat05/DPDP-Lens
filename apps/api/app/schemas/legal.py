@@ -6,10 +6,10 @@ from pydantic import BaseModel, Field
 
 
 class Clause(BaseModel):
-    id: str  # stable id, e.g. "act:section-6(1)" / "rules:rule-3" / "rules:fourth-schedule"
+    id: str  # stable id, e.g. "act:section-6(1)" / "rules:rule-3" / "rules:schedule-4"
     instrument: str  # "DPDP Act 2023" | "DPDP Rules 2025" | "DPDP (Removal of Difficulties) Order 2026"
     provision: str  # "Section 6(1)" | "Section 6" | "Rule 14(3)" | "Fourth Schedule"
-    parent: str | None = None  # "Section 6" for "Section 6(1)"
+    parent: str | None = None  # parent clause id, e.g. "act:section-6" for "act:section-6(1)"
     heading: str = ""  # marginal heading, e.g. "Consent."
     text: str  # verbatim text extracted from the official PDF (whitespace normalised)
     source_url: str

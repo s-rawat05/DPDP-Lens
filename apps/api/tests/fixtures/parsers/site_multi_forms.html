@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- SAMPLE page built for DPDP Lens parser tests. Not a real organisation. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Sample Tech Fest (sample)</title></head>
+<body>
+<header>
+  <form role="search" action="/search"><input type="search" name="q" aria-label="Search"><button>Go</button></form>
+</header>
+<section>
+  <h2>Register for the hackathon</h2>
+  <form id="reg" aria-label="Hackathon registration">
+    <label for="n">Team leader name</label><input id="n" name="leader" required>
+    <label for="e">Email</label><input id="e" name="email" type="email" required>
+    <label for="p">Phone</label><input id="p" name="phone" type="tel">
+    <label>Year of study</label>
+    <input type="radio" id="y1" name="year" value="1"><label for="y1">1st year</label>
+    <input type="radio" id="y2" name="year" value="2"><label for="y2">2nd year</label>
+    <input type="radio" id="y3" name="year" value="3"><label for="y3">3rd year</label>
+    <label for="a">Aadhaar number</label><input id="a" name="aadhaar">
+    <label><input type="checkbox" name="tnc" checked> I accept the terms and conditions</label>
+    <input type="text" name="bot_field" tabindex="-1" autocomplete="off" aria-label="Leave this blank">
+    <button>Register</button>
+  </form>
+</section>
+<section>
+  <h3>Stay in touch</h3>
+  <form id="newsletter"><input type="email" name="subscriber" placeholder="Your email"><button>Subscribe</button></form>
+</section>
+<form id="empty"><input type="hidden" name="token" value="x"><input type="submit" value="Refresh"></form>
+<footer><a href="https://sample-fest.example/contact-us">Contact us</a> <a href="/data-protection">Data protection</a></footer>
+</body>
+</html>
