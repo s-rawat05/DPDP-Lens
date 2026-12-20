@@ -1,0 +1,65 @@
+# Publishes the single-container demo to Hugging Face Spaces after CI passes on main,
+# or on demand (Actions -> "Deploy demo to Hugging Face" -> Run workflow).
+#
+# One-time setup in GitHub: Settings -> Secrets and variables -> Actions
+#   * Secret   HF_TOKEN  = a Hugging Face access token with WRITE permission (starts with hf_)
+#   * Variable HF_SPACE  = optional Space id, e.g. your-hf-username/dpdp-lens
+#                          (default: <token owner>/dpdp-lens)
+# Without HF_TOKEN the workflow does nothing and says so.
+name: Deploy demo to Hugging Face
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      space:
+        description: "Space id (owner/name). Empty = HF_SPACE variable or <token owner>/dpdp-lens"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-hf
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Upload to the Space
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      SPACE: ${{ inputs.space || vars.HF_SPACE }}
+    steps:
+      - name: Check for the token
+        id: token
+        run: |
+          if [ -n "$HF_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Add an HF_TOKEN repository secret (write access) to deploy the demo."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          # The commit CI tested (workflow_run) or the branch head (manual run).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v5
+        if: steps.token.outputs.present == 'true'
+        with:
+          python-version: "3.11"
+      - name: Upload
+        if: steps.token.outputs.present == 'true'
+        run: |
+          pip install --quiet huggingface_hub==2.8.0
+          if [ -n "$SPACE" ]; then
+            python scripts/deploy_hf_space.py --space "$SPACE" --message "Deploy ${GITHUB_SHA::7} from GitHub Actions"
+          else
+            python scripts/deploy_hf_space.py --message "Deploy ${GITHUB_SHA::7} from GitHub Actions"
+          fi

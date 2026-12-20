@@ -84,6 +84,35 @@ signal is dropped. If the LLM fails, DPDP Lens falls back to the keyword classif
 5. Open the notice page on a phone. Use **Make a request → Erasure**. The request gets a reference
    number and a 90-day deadline, it appears under **Consent & Requests**, and the emails arrive in Mailpit.
 
+## Hosted demo (Hugging Face Spaces)
+
+The hosted demo is one Docker container (`deploy/hf-space/`). It holds PostgreSQL 16 + pgvector,
+Redis, the API and the built web app. Jobs run inline, emails go to an in-app inbox, and reminders run
+on a built-in scheduler. The sample organisation is seeded on every boot.
+
+**Option A, from GitHub (recommended).**
+1. In the repository, open Settings → Secrets and variables → Actions.
+2. Add a secret `HF_TOKEN`: a Hugging Face access token with **write** permission.
+3. Optionally, add a variable `HF_SPACE` such as `your-hf-username/dpdp-lens`.
+
+The **Deploy demo to Hugging Face** workflow then publishes the Space after every green CI run on `main`.
+You can also start it by hand from the Actions tab.
+
+**Option B, from your machine.**
+
+```bash
+pip install huggingface_hub
+```
+```bash
+HF_TOKEN=hf_... python scripts/deploy_hf_space.py            # -> <your-hf-user>/dpdp-lens
+```
+
+`--dry-run` lists the files without uploading anything. The upload is text-only, about 350 files.
+Hugging Face then builds the image, which takes about 10 minutes. The app appears at
+`https://<your-hf-user>-dpdp-lens.hf.space`.
+
+To test the same image locally, run `make hf-build`, then `make hf-run`, then open http://localhost:7860.
+
 ## Repository layout
 
 ```
