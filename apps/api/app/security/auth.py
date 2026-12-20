@@ -54,6 +54,10 @@ def verify_password(password_hash: str, password: str) -> bool:
 
 def _secret(settings: Settings) -> bytes:
     global _warned
+    weak = settings.jwt_secret == _DEFAULT_SECRET or len(settings.jwt_secret) < 16
+    if settings.app_env == "prod" and weak:
+        # Never sign sessions with a guessable key in production.
+        raise RuntimeError("Set JWT_SECRET to a long random value (at least 16 characters) in production.")
     if settings.jwt_secret == _DEFAULT_SECRET and not _warned:
         _warned = True
         log.warning("JWT_SECRET is the default value. Set a long random JWT_SECRET outside local development.")

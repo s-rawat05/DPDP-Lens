@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     web_origin: str = "http://localhost:5173"  # CORS allow-origin (comma-separated allowed)
     demo_mode: bool = True  # seed + show the sample org login
     demo_email: str = "demo@dpdplens.local"
-    demo_password: str = "demo-lens-2027"
+    demo_password: str = "demo-lens-2027"  # noqa: S105 - public SAMPLE org login, shown in the UI
 
     # Most DPDP duties (Rules 3, 5-16, 22, 23) commence 18 months after the Rules were
     # published in the Gazette (G.S.R. 846(E), Gazette dated 13 Nov 2025) -> 13 May 2027.
@@ -59,12 +59,12 @@ class Settings(BaseSettings):
     hash_embed_dim: int = 384  # only for the hash embedder; others read dim from the model
 
     # --- Security / auth -----------------------------------------------------
-    jwt_secret: str = "change-me-in-env"
+    jwt_secret: str = "change-me-in-env"  # noqa: S105 - dev placeholder; refused when APP_ENV=prod
     jwt_ttl_hours: int = 12
     cookie_secure: bool = False
     # Fernet key (urlsafe base64, 32 bytes) for requester contact encryption at rest.
     encryption_key: str = ""
-    internal_api_token: str = "change-me-internal"  # n8n -> API calls
+    internal_api_token: str = "change-me-internal"  # noqa: S105 - dev placeholder (n8n -> API); refused in prod
     public_rate_limit_per_min: int = 20
     # Trust the outbound HTTPS proxy (sandbox/dev only): skips the post-connect peer-IP check
     # because the peer is the proxy. Pre-connect DNS checks still run.
