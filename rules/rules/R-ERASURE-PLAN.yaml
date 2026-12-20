@@ -1,0 +1,16 @@
+id: R-ERASURE-PLAN
+title: "The form says when responses will be deleted"
+title_hi: "फ़ॉर्म बताता है कि उत्तर कब हटाए जाएँगे"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 8(7)" }
+level: advisory
+scope: form
+applies_if: "form.has_personal_data"
+check: "signals.retention_or_deletion_date"
+message_en: "No deletion date is given for the responses."
+message_hi: "उत्तरों को हटाने की कोई तिथि नहीं दी गई है।"
+fix: { action: add_notice, slot: deletion_date, group: erasure, label_en: "Set a deletion date after the purpose is served", label_hi: "उद्देश्य पूरा होने के बाद हटाने की तिथि तय करें" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1
+rationale: "Erasure is an operational duty under Section 8(7); stating a date on the form is good practice. Note Rule 8(3) separately requires some logs to be kept for one year."

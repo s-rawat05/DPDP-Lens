@@ -1,0 +1,16 @@
+id: R-CONSENT-AFFIRMATIVE
+title: "Consent needs a clear affirmative action"
+title_hi: "सहमति के लिए स्पष्ट सकारात्मक कार्य आवश्यक है"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 6(1)" }
+level: must
+scope: form
+applies_if: "form.has_personal_data"
+check: "not form.has_prechecked_consent and not form.has_bundled_consent"
+message_en: "Consent is pre-ticked or bundled with unrelated uses. People must actively agree, separately for each use."
+message_hi: "सहमति पहले से टिक की गई है या असंबंधित उपयोगों के साथ जोड़ दी गई है। लोगों को हर उपयोग के लिए अलग से स्वयं सहमति देनी चाहिए।"
+fix: { action: fix_consent_controls, group: consent, label_en: "Untick and separate the consent boxes", label_hi: "सहमति बॉक्स से टिक हटाएँ और उन्हें अलग करें" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1
+rationale: "Section 6(1): consent must be free, specific, informed, unconditional and unambiguous with a clear affirmative action, limited to necessary data."

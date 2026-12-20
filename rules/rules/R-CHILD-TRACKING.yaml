@@ -1,0 +1,15 @@
+id: R-CHILD-TRACKING
+title: "No tracking, behavioural monitoring or targeted ads for children"
+title_hi: "बच्चों की ट्रैकिंग, व्यवहार निगरानी या लक्षित विज्ञापन नहीं"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 9(3)" }
+level: must
+scope: form
+applies_if: "scan.audience_may_include_children"
+check: "not signals.marketing_or_tracking_optin and not form.has_tracking_optin"
+message_en: "This form may reach children but asks to track them or show them targeted ads."
+message_hi: "यह फ़ॉर्म बच्चों तक पहुँच सकता है, फिर भी उन्हें ट्रैक करने या लक्षित विज्ञापन दिखाने की अनुमति माँगता है।"
+fix: { action: remove_tracking_optins, group: children, label_en: "Remove tracking and targeted-ad opt-ins", label_hi: "ट्रैकिंग और लक्षित विज्ञापन के विकल्प हटाएँ" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1

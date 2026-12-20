@@ -1,0 +1,16 @@
+id: R-NOTICE-ITEMISED
+title: "The notice lists each item of personal data collected"
+title_hi: "सूचना में एकत्र किए गए प्रत्येक व्यक्तिगत डेटा का उल्लेख है"
+refs:
+  - { instrument: "DPDP Rules 2025", provision: "Rule 3", note: "clause (b)(i): an itemised description of such personal data" }
+level: must
+scope: form
+applies_if: "form.has_personal_data"
+check: "form.notice_itemises_all_fields"
+message_en: "The notice does not list every piece of personal data this form collects."
+message_hi: "सूचना में वह सारा व्यक्तिगत डेटा सूचीबद्ध नहीं है जो यह फ़ॉर्म एकत्र करता है।"
+fix: { action: add_notice, slot: data_items, group: notice, label_en: "Add the generated notice (it lists every field)", label_hi: "तैयार की गई सूचना जोड़ें (इसमें हर फ़ील्ड सूचीबद्ध है)" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1
+rationale: "Compares the personal-data fields on the form with the items mentioned in the notice text."

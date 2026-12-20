@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+# Node
+node_modules/
+apps/web/dist/
+*.tsbuildinfo
+# Env / secrets
+.env
+.env.*
+!.env.example
+# Runtime data
+data/
+uploads/
+*.log
+.DS_Store
+# Legal text extraction scratch (the PDFs and clauses.json ARE committed)
+legal/*.txt
+eval/out/

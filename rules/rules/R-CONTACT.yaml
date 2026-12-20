@@ -1,0 +1,16 @@
+id: R-CONTACT
+title: "Contact details of a person who can answer questions are published"
+title_hi: "प्रश्नों का उत्तर दे सकने वाले व्यक्ति का संपर्क विवरण प्रकाशित है"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 8(9)" }
+  - { instrument: "DPDP Rules 2025", provision: "Rule 9" }
+level: must
+scope: form
+applies_if: "form.has_personal_data"
+check: "signals.contact_person"
+message_en: "There is no contact person for questions about the data."
+message_hi: "डेटा के बारे में प्रश्नों के लिए कोई संपर्क व्यक्ति नहीं दिया गया है।"
+fix: { action: add_contact_block, slot: contact, group: contact, label_en: "Add the organiser's contact details", label_hi: "आयोजक का संपर्क विवरण जोड़ें" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1

@@ -1,0 +1,17 @@
+id: R-NECESSITY
+title: "Each field is necessary for the specified purpose"
+title_hi: "प्रत्येक फ़ील्ड निर्दिष्ट उद्देश्य के लिए आवश्यक है"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 6(1)" }
+level: must
+scope: field
+applies_if: "field.is_personal_data"
+# conditional (unanswered) evaluates to unclear -> the UI asks the one yes/no question.
+check: "field.final_necessity == 'needed'"
+message_en: "{label}: {necessity_reason}"
+message_hi: "{label}: {necessity_reason_hi}"
+fix: { action: field_necessity_fix, group: field, label_en: "Apply the suggested change", label_hi: "सुझाया गया बदलाव लागू करें" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1
+rationale: "Consent must be limited to personal data necessary for the specified purpose. Necessity comes from rules/purposes.yaml plus the user's answer."

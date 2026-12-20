@@ -1,0 +1,16 @@
+id: R-WITHDRAWAL
+title: "Consent can be withdrawn as easily as it was given"
+title_hi: "सहमति उतनी ही आसानी से वापस ली जा सकती है जितनी आसानी से दी गई थी"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 6(4)" }
+  - { instrument: "DPDP Rules 2025", provision: "Rule 3", note: "clause (c)(i)" }
+level: must
+scope: form
+applies_if: "form.has_personal_data"
+check: "signals.withdrawal_means"
+message_en: "There is no way to withdraw consent."
+message_hi: "सहमति वापस लेने का कोई तरीका नहीं दिया गया है।"
+fix: { action: add_notice, slot: withdraw_url, group: notice, label_en: "Add the generated notice with a withdrawal link", label_hi: "सहमति वापसी लिंक के साथ तैयार की गई सूचना जोड़ें" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1

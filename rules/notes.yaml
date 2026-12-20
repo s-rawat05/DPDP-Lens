@@ -1,0 +1,38 @@
+# "May not apply" notes. These never pass or fail a rule and are never auto-applied.
+# They point the user at provisions that could change whether a duty applies.
+version: 1
+notes:
+  - id: NOTE-SEC7A
+    title: "Legitimate use: voluntarily provided data (Section 7(a))"
+    refs:
+      - { instrument: "DPDP Act 2023", provision: "Section 7" }
+      - { instrument: "DPDP Act 2023", provision: "Section 4(1)" }
+    applies_if: "form.has_personal_data"
+    note_en: "Consent is not the only lawful ground. Section 7(a) covers data a person voluntarily provides for a specified purpose without objecting. If you rely on it, some consent duties may not apply. DPDP Lens checks against consent and never assumes a legitimate use."
+    note_hi: "सहमति ही एकमात्र वैध आधार नहीं है। धारा 7(a) उस डेटा पर लागू होती है जो व्यक्ति किसी निर्दिष्ट उद्देश्य के लिए स्वेच्छा से देता है और आपत्ति नहीं करता। DPDP Lens सहमति के आधार पर जाँच करता है और वैध उपयोग मानकर नहीं चलता।"
+    verified_by: null
+  - id: NOTE-SEC17-3
+    title: "Notified classes such as certain startups (Section 17(3))"
+    refs:
+      - { instrument: "DPDP Act 2023", provision: "Section 17(3)" }
+    applies_if: "org.type == 'startup'"
+    note_en: "The Central Government may notify classes of Data Fiduciaries, including startups, to whom Section 5, Section 8(3) and 8(7), and Sections 10 and 11 shall not apply. DPDP Lens does not assume any such notification covers you."
+    note_hi: "केंद्र सरकार स्टार्टअप सहित कुछ वर्गों को अधिसूचित कर सकती है जिन पर धारा 5, धारा 8(3) व 8(7), और धारा 10 व 11 लागू नहीं होंगी। DPDP Lens यह नहीं मानता कि ऐसी कोई अधिसूचना आप पर लागू है।"
+    verified_by: null
+  - id: NOTE-SEC3-PAPER
+    title: "Paper forms: the Act covers data that is digitised (Section 3(a))"
+    refs:
+      - { instrument: "DPDP Act 2023", provision: "Section 3" }
+    applies_if: "form.source_type == 'paper' and context.responses_digitised != true"
+    note_en: "The Act applies to personal data collected in non-digital form and digitised subsequently. If you type these answers into a computer or spreadsheet, the duties apply. Tell us in the review step."
+    note_hi: "यह अधिनियम उस व्यक्तिगत डेटा पर लागू होता है जो गैर-डिजिटल रूप में एकत्र होकर बाद में डिजिटल किया जाता है। यदि आप ये उत्तर कंप्यूटर या स्प्रेडशीट में दर्ज करते हैं, तो दायित्व लागू होते हैं।"
+    verified_by: null
+  - id: NOTE-4S-B6
+    title: "Age check itself is allowed (Fourth Schedule, Part B item 6)"
+    refs:
+      - { instrument: "DPDP Rules 2025", provision: "Rule 12" }
+      - { instrument: "DPDP Rules 2025", provision: "Fourth Schedule", note: "Part B, item 6" }
+    applies_if: "scan.audience_may_include_children"
+    note_en: "Asking whether someone is a child, only to confirm age and carry out Rule 10 due diligence, is listed in Part B of the Fourth Schedule. Keep that question limited to what is necessary."
+    note_hi: "केवल आयु की पुष्टि और नियम 10 के तहत सावधानी के लिए यह पूछना कि कोई बच्चा है या नहीं, चौथी अनुसूची के भाग B में सूचीबद्ध है। इस प्रश्न को आवश्यकता तक सीमित रखें।"
+    verified_by: null

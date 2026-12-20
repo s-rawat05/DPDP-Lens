@@ -1,0 +1,17 @@
+id: R-UPLOAD-SECURITY
+title: "Uploaded files are protected"
+title_hi: "अपलोड की गई फ़ाइलें सुरक्षित हैं"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 8(5)" }
+  - { instrument: "DPDP Rules 2025", provision: "Rule 6" }
+level: advisory
+scope: field
+applies_if: "field.input_type == 'file_upload' and field.is_personal_data"
+check: "context.upload_safeguards_confirmed"
+message_en: "{label} collects files. Keep them access-controlled and delete them when no longer needed."
+message_hi: "{label} फ़ाइलें एकत्र करता है। इन्हें सीमित पहुँच में रखें और आवश्यकता समाप्त होने पर हटा दें।"
+fix: { action: confirm_upload_safeguards, group: field, label_en: "Confirm security safeguards for uploads", label_hi: "अपलोड के लिए सुरक्षा उपायों की पुष्टि करें" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1
+rationale: "Section 8(5) and Rule 6 require reasonable security safeguards (access control, logs, backups...). DPDP Lens cannot audit storage; it asks you to confirm."

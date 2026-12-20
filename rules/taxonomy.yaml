@@ -1,0 +1,236 @@
+# DPDP Lens data-type taxonomy.
+# Keys under `types` MUST match app.schemas.classify.DataType (a test enforces this).
+#
+# priority: higher numbers are matched first by the keyword classifier, so specific
+#           phrases ("college name", "father's name") beat generic ones ("name").
+# high_risk: Govt IDs, health, financial, religion/caste, biometrics (R-HIGH-RISK-FIELD).
+# Hindi labels/keywords are drafts written for detection; label_hi is shown in the UI with a
+# "Review translation" badge until a Hindi-speaking team member signs off (see RULES.md).
+version: 1
+types:
+  parent_guardian_details:
+    label_en: Parent or guardian details
+    label_hi: माता-पिता या अभिभावक का विवरण
+    personal: true
+    high_risk: false
+    priority: 90
+    keywords_en: ["father's name", "fathers name", "mother's name", "mothers name", "parent", "guardian", "father name", "mother name", "parent's", "guardian's"]
+    keywords_hi: ["पिता", "माता", "अभिभावक", "संरक्षक", "माता-पिता"]
+  emergency_contact:
+    label_en: Emergency contact
+    label_hi: आपातकालीन संपर्क
+    personal: true
+    high_risk: false
+    priority: 89
+    keywords_en: ["emergency contact", "emergency number", "in case of emergency", "emergency phone"]
+    keywords_hi: ["आपातकालीन", "आपात"]
+  aadhaar_number:
+    label_en: Aadhaar number
+    label_hi: आधार संख्या
+    personal: true
+    high_risk: true
+    priority: 88
+    keywords_en: ["aadhaar", "aadhar", "adhaar", "uidai", "uid number"]
+    keywords_hi: ["आधार"]
+  pan_number:
+    label_en: PAN number
+    label_hi: पैन संख्या
+    personal: true
+    high_risk: true
+    priority: 87
+    keywords_en: ["pan number", "pan card", "pan no", "permanent account number"]
+    keywords_hi: ["पैन"]
+  other_government_id:
+    label_en: Other government ID
+    label_hi: अन्य सरकारी पहचान पत्र
+    personal: true
+    high_risk: true
+    priority: 86
+    keywords_en: ["passport", "voter id", "driving licence", "driving license", "id proof", "identity proof", "government id", "govt id", "ration card", "abha", "epic number"]
+    keywords_hi: ["पासपोर्ट", "मतदाता पहचान", "ड्राइविंग लाइसेंस", "पहचान पत्र", "राशन कार्ड"]
+  bank_or_upi_details:
+    label_en: Bank or UPI details
+    label_hi: बैंक या यूपीआई विवरण
+    personal: true
+    high_risk: true
+    priority: 85
+    keywords_en: ["bank account", "account number", "ifsc", "upi id", "upi", "card number", "credit card", "debit card", "cvv"]
+    keywords_hi: ["बैंक खाता", "खाता संख्या", "यूपीआई"]
+  payment_reference:
+    label_en: Payment reference
+    label_hi: भुगतान संदर्भ
+    personal: true
+    high_risk: false
+    priority: 84
+    keywords_en: ["transaction id", "utr", "payment reference", "payment screenshot", "receipt number", "transaction number", "payment proof", "fee receipt"]
+    keywords_hi: ["लेनदेन", "भुगतान", "रसीद"]
+  health_information:
+    label_en: Health information
+    label_hi: स्वास्थ्य संबंधी जानकारी
+    personal: true
+    high_risk: true
+    priority: 83
+    keywords_en: ["medical", "health", "allergy", "allergies", "blood group", "illness", "disease", "symptom", "medication", "medicine", "diagnosis", "pregnan", "covid", "vaccination", "medical history", "chief complaint"]
+    keywords_hi: ["स्वास्थ्य", "बीमारी", "रक्त समूह", "एलर्जी", "दवा", "लक्षण", "चिकित्सा"]
+  disability_information:
+    label_en: Disability information
+    label_hi: दिव्यांगता संबंधी जानकारी
+    personal: true
+    high_risk: true
+    priority: 82
+    keywords_en: ["disability", "disabled", "differently abled", "pwd", "special needs", "divyang", "accessibility needs"]
+    keywords_hi: ["दिव्यांग", "विकलांग", "दिव्यांगता"]
+  religion_or_caste:
+    label_en: Religion or caste
+    label_hi: धर्म या जाति
+    personal: true
+    high_risk: true
+    priority: 81
+    keywords_en: ["religion", "caste", "category (sc", "sc/st", "obc", "community", "sub-caste", "tribe"]
+    keywords_hi: ["धर्म", "जाति", "वर्ग", "समुदाय"]
+  biometric:
+    label_en: Biometric data
+    label_hi: बायोमेट्रिक डेटा
+    personal: true
+    high_risk: true
+    priority: 80
+    keywords_en: ["fingerprint", "biometric", "iris", "face scan", "thumb impression", "facial recognition"]
+    keywords_hi: ["बायोमेट्रिक", "अंगूठे का निशान", "उंगलियों के निशान"]
+  signature:
+    label_en: Signature
+    label_hi: हस्ताक्षर
+    personal: true
+    high_risk: false
+    priority: 70
+    keywords_en: ["signature", "sign here", "signed by"]
+    keywords_hi: ["हस्ताक्षर"]
+  photo:
+    label_en: Photo
+    label_hi: फ़ोटो
+    personal: true
+    high_risk: false
+    priority: 69
+    keywords_en: ["photo", "photograph", "selfie", "picture", "passport size", "headshot", "image of you"]
+    keywords_hi: ["फोटो", "फ़ोटो", "तस्वीर", "चित्र"]
+  precise_location:
+    label_en: Precise location
+    label_hi: सटीक स्थान
+    personal: true
+    high_risk: false
+    priority: 68
+    keywords_en: ["gps", "live location", "current location", "coordinates", "latitude", "longitude", "share location"]
+    keywords_hi: ["लोकेशन", "स्थान साझा", "वर्तमान स्थान"]
+  social_media_handle:
+    label_en: Social media handle
+    label_hi: सोशल मीडिया हैंडल
+    personal: true
+    high_risk: false
+    priority: 67
+    keywords_en: ["instagram", "linkedin", "twitter", "x handle", "facebook", "github", "social media", "handle", "profile link"]
+    keywords_hi: ["सोशल मीडिया", "इंस्टाग्राम"]
+  roll_or_enrolment_no:
+    label_en: Roll or enrolment number
+    label_hi: रोल या नामांकन संख्या
+    personal: true
+    high_risk: false
+    priority: 66
+    keywords_en: ["roll number", "roll no", "enrolment", "enrollment", "registration number", "student id", "admission number", "university id", "erp id", "sap id", "reg no"]
+    keywords_hi: ["रोल नंबर", "अनुक्रमांक", "नामांकन", "पंजीकरण संख्या"]
+  institution_name:
+    label_en: Institution name
+    label_hi: संस्थान का नाम
+    personal: true
+    high_risk: false
+    priority: 65
+    keywords_en: ["college", "university", "school name", "institution", "institute", "organisation name", "organization name", "company name", "school"]
+    keywords_hi: ["कॉलेज", "विश्वविद्यालय", "विद्यालय", "संस्थान", "स्कूल"]
+  course_or_class:
+    label_en: Course or class
+    label_hi: पाठ्यक्रम या कक्षा
+    personal: true
+    high_risk: false
+    priority: 64
+    keywords_en: ["course", "branch", "class", "semester", "year of study", "department", "programme", "program", "stream", "section", "grade"]
+    keywords_hi: ["पाठ्यक्रम", "कक्षा", "सेमेस्टर", "शाखा", "विभाग"]
+  date_of_birth:
+    label_en: Date of birth
+    label_hi: जन्म तिथि
+    personal: true
+    high_risk: false
+    priority: 63
+    keywords_en: ["date of birth", "dob", "birth date", "birthday", "d.o.b"]
+    keywords_hi: ["जन्म तिथि", "जन्मतिथि", "जन्म दिनांक"]
+  age_or_age_band:
+    label_en: Age or age band
+    label_hi: आयु या आयु वर्ग
+    personal: true
+    high_risk: false
+    priority: 62
+    keywords_en: ["age", "how old", "18 or older", "above 18", "under 18", "age group", "age band"]
+    keywords_hi: ["आयु", "उम्र", "18 वर्ष"]
+  gender:
+    label_en: Gender
+    label_hi: लिंग
+    personal: true
+    high_risk: false
+    priority: 61
+    keywords_en: ["gender", "sex", "pronoun"]
+    keywords_hi: ["लिंग"]
+  postal_address:
+    label_en: Postal address
+    label_hi: डाक पता
+    personal: true
+    high_risk: false
+    priority: 60
+    keywords_en: ["address", "pincode", "pin code", "postal code", "city", "district", "state of residence", "street", "locality", "hometown"]
+    keywords_hi: ["पता", "पिन कोड", "शहर", "जिला", "गांव"]
+  email:
+    label_en: Email address
+    label_hi: ईमेल पता
+    personal: true
+    high_risk: false
+    priority: 55
+    keywords_en: ["email", "e-mail", "mail id", "gmail"]
+    keywords_hi: ["ईमेल", "ई-मेल"]
+    input_type_hints: ["email"]
+  phone:
+    label_en: Phone number
+    label_hi: फ़ोन नंबर
+    personal: true
+    high_risk: false
+    priority: 54
+    keywords_en: ["phone", "mobile", "contact number", "whatsapp", "cell", "telephone", "mob no", "contact no"]
+    keywords_hi: ["फोन", "फ़ोन", "मोबाइल", "संपर्क नंबर", "व्हाट्सएप"]
+    input_type_hints: ["phone"]
+  full_name:
+    label_en: Full name
+    label_hi: पूरा नाम
+    personal: true
+    high_risk: false
+    priority: 50
+    keywords_en: ["full name", "your name", "name", "first name", "last name", "surname", "participant name", "student name", "patient name", "applicant name"]
+    keywords_hi: ["नाम", "पूरा नाम"]
+  free_text_personal:
+    label_en: Free-text personal details
+    label_hi: स्वयं लिखे गए व्यक्तिगत विवरण
+    personal: true
+    high_risk: false
+    priority: 20
+    keywords_en: ["tell us about yourself", "about yourself", "describe yourself", "your story", "anything else we should know", "bio", "why do you want"]
+    keywords_hi: ["अपने बारे में"]
+  other_personal:
+    label_en: Other personal data
+    label_hi: अन्य व्यक्तिगत डेटा
+    personal: true
+    high_risk: false
+    priority: 10
+    keywords_en: []
+    keywords_hi: []
+  non_personal:
+    label_en: Not personal data
+    label_hi: व्यक्तिगत डेटा नहीं
+    personal: false
+    high_risk: false
+    priority: 0
+    keywords_en: ["which events", "t-shirt size", "tshirt size", "rate", "rating", "how did you hear", "feedback", "suggestion", "preferred slot", "team size", "track", "theme"]
+    keywords_hi: ["प्रतिक्रिया", "सुझाव"]

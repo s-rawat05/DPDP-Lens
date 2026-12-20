@@ -1,0 +1,19 @@
+id: R-CHILD-CONSENT
+title: "Under-18s: age question and verifiable parental consent"
+title_hi: "18 वर्ष से कम आयु: आयु प्रश्न और सत्यापन योग्य अभिभावक सहमति"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 2(f)" }
+  - { instrument: "DPDP Act 2023", provision: "Section 9(1)" }
+  - { instrument: "DPDP Rules 2025", provision: "Rule 10" }
+level: must
+scope: form
+applies_if: "scan.audience_may_include_children"
+check: "form.has_age_question and form.has_guardian_consent"
+message_en: "Some participants may be under 18, but there is no age check and verifiable parental consent."
+message_hi: "कुछ प्रतिभागी 18 वर्ष से कम हो सकते हैं, लेकिन आयु जाँच और सत्यापन योग्य अभिभावक सहमति नहीं है।"
+fix: { action: add_child_consent, group: children, label_en: "Add an age question and guardian consent", label_hi: "आयु प्रश्न और अभिभावक सहमति जोड़ें" }
+anchor_data_types: [date_of_birth, age_or_age_band]
+effective_from: "2027-05-13"
+verified_by: null
+version: 1
+rationale: "Section 2(f) defines a child as under eighteen; Section 9(1) and Rule 10 require verifiable consent of the parent before processing a child's data."

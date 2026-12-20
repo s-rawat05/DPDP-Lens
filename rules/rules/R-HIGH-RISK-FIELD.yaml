@@ -1,0 +1,15 @@
+id: R-HIGH-RISK-FIELD
+title: "Sensitive fields have a strong, stated justification"
+title_hi: "संवेदनशील फ़ील्ड के लिए ठोस कारण बताया गया है"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 6(1)", note: "plus good practice for government IDs, health, financial, religion/caste and biometric data" }
+level: advisory
+scope: field
+applies_if: "field.is_high_risk and field.final_necessity != 'excessive'"
+check: "field.purpose_stated"
+message_en: "{label} is sensitive. Say clearly on the form why you need it."
+message_hi: "{label} संवेदनशील है। फ़ॉर्म पर साफ़ बताएँ कि इसकी आवश्यकता क्यों है।"
+fix: { action: state_field_purpose, group: field, label_en: "Add a clear justification", label_hi: "स्पष्ट कारण जोड़ें" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1

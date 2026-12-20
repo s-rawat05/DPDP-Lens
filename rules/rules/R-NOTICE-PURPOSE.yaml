@@ -1,0 +1,17 @@
+id: R-NOTICE-PURPOSE
+title: "Purpose of collection is stated"
+title_hi: "डेटा एकत्र करने का उद्देश्य बताया गया है"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 5(1)" }
+  - { instrument: "DPDP Rules 2025", provision: "Rule 3" }
+level: must
+scope: form
+applies_if: "form.has_personal_data"
+check: "signals.purpose_stated"
+message_en: "The form does not say why it collects this data."
+message_hi: "फ़ॉर्म यह नहीं बताता कि यह डेटा क्यों एकत्र किया जा रहा है।"
+fix: { action: add_notice, slot: purpose, group: notice, label_en: "State the purpose in the notice", label_hi: "सूचना में उद्देश्य बताएँ" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1
+rationale: "Rule 3(b)(ii) asks for the specified purpose and the goods, services or uses it enables."

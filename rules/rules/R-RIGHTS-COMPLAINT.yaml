@@ -1,0 +1,16 @@
+id: R-RIGHTS-COMPLAINT
+title: "The notice explains rights and how to complain to the Board"
+title_hi: "सूचना में अधिकार और बोर्ड से शिकायत करने का तरीका बताया गया है"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 5(1)" }
+  - { instrument: "DPDP Rules 2025", provision: "Rule 3", note: "clause (c)(ii) and (iii)" }
+level: must
+scope: form
+applies_if: "form.has_personal_data"
+check: "signals.rights_and_complaint_info"
+message_en: "The form does not say how people can use their rights or complain to the Data Protection Board."
+message_hi: "फ़ॉर्म यह नहीं बताता कि लोग अपने अधिकारों का उपयोग कैसे करें या डेटा संरक्षण बोर्ड से शिकायत कैसे करें।"
+fix: { action: add_notice, slot: rights, group: notice, label_en: "Add the generated notice (rights and complaint section)", label_hi: "तैयार की गई सूचना जोड़ें (अधिकार और शिकायत भाग)" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1

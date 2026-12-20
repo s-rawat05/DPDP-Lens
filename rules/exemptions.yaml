@@ -1,0 +1,55 @@
+# Applicability exemptions. When a failing rule listed in `affects_rules` meets `applies_if`,
+# its result is downgraded to "check_exemption" (shown with the exemption clause) - never silently passed.
+# Source: DPDP Rules 2025, Rule 12 and the Fourth Schedule (see legal/clauses.json).
+version: 1
+exemptions:
+  - id: EX-4S-A1
+    title: "Clinical establishments and healthcare professionals"
+    refs:
+      - { instrument: "DPDP Rules 2025", provision: "Rule 12" }
+      - { instrument: "DPDP Rules 2025", provision: "Fourth Schedule", note: "Part A, item 1" }
+    affects_rules: [R-CHILD-CONSENT, R-CHILD-TRACKING]
+    applies_if: "org.type in ['clinical_establishment', 'healthcare_professional'] and scan.purpose in ['patient_intake', 'appointment_booking']"
+    note_en: "Section 9(1) and 9(3) may not apply if processing is restricted to providing health services to the child, to the extent necessary for the protection of her health. Check that this is true for this form."
+    note_hi: "यदि प्रसंस्करण केवल बच्चे को स्वास्थ्य सेवाएँ देने तक, उसके स्वास्थ्य की रक्षा के लिए आवश्यक सीमा तक सीमित है, तो धारा 9(1) और 9(3) लागू नहीं हो सकतीं। जाँचें कि इस फ़ॉर्म के लिए यह सही है।"
+    verified_by: null
+  - id: EX-4S-A2
+    title: "Allied healthcare professionals"
+    refs:
+      - { instrument: "DPDP Rules 2025", provision: "Rule 12" }
+      - { instrument: "DPDP Rules 2025", provision: "Fourth Schedule", note: "Part A, item 2" }
+    affects_rules: [R-CHILD-CONSENT, R-CHILD-TRACKING]
+    applies_if: "org.type == 'allied_healthcare_professional' and scan.purpose in ['patient_intake', 'appointment_booking']"
+    note_en: "Section 9(1) and 9(3) may not apply if processing is restricted to supporting a treatment and referral plan recommended by a healthcare professional for the child. Check that this is true for this form."
+    note_hi: "यदि प्रसंस्करण केवल किसी स्वास्थ्य पेशेवर द्वारा बच्चे के लिए सुझाई गई उपचार और रेफ़रल योजना में सहायता तक सीमित है, तो धारा 9(1) और 9(3) लागू नहीं हो सकतीं।"
+    verified_by: null
+  - id: EX-4S-A3
+    title: "Educational institutions: tracking and behavioural monitoring"
+    refs:
+      - { instrument: "DPDP Rules 2025", provision: "Rule 12" }
+      - { instrument: "DPDP Rules 2025", provision: "Fourth Schedule", note: "Part A, item 3" }
+    affects_rules: [R-CHILD-TRACKING]
+    applies_if: "org.type in ['educational_institution', 'coaching_centre']"
+    note_en: "Section 9(3) may not apply if the tracking or behavioural monitoring is only for the institution's educational activities or the safety of its enrolled children. It does not cover targeted advertising."
+    note_hi: "यदि ट्रैकिंग या व्यवहार निगरानी केवल संस्थान की शैक्षिक गतिविधियों या नामांकित बच्चों की सुरक्षा के लिए है, तो धारा 9(3) लागू नहीं हो सकती। यह लक्षित विज्ञापन पर लागू नहीं होता।"
+    verified_by: null
+  - id: EX-4S-A4
+    title: "Crèches and child day-care centres"
+    refs:
+      - { instrument: "DPDP Rules 2025", provision: "Rule 12" }
+      - { instrument: "DPDP Rules 2025", provision: "Fourth Schedule", note: "Part A, item 4" }
+    affects_rules: [R-CHILD-TRACKING]
+    applies_if: "org.type == 'creche_or_daycare'"
+    note_en: "Section 9(3) may not apply if tracking and behavioural monitoring is only in the interests of the safety of children in your care."
+    note_hi: "यदि ट्रैकिंग और व्यवहार निगरानी केवल आपकी देखरेख में बच्चों की सुरक्षा के हित में है, तो धारा 9(3) लागू नहीं हो सकती।"
+    verified_by: null
+  - id: EX-4S-A5
+    title: "Transport for enrolled children"
+    refs:
+      - { instrument: "DPDP Rules 2025", provision: "Rule 12" }
+      - { instrument: "DPDP Rules 2025", provision: "Fourth Schedule", note: "Part A, item 5" }
+    affects_rules: [R-CHILD-TRACKING]
+    applies_if: "org.type == 'child_transport'"
+    note_en: "Section 9(3) may not apply if you only track the children's location for their safety while travelling to and from the institution."
+    note_hi: "यदि आप केवल संस्थान आने-जाने के दौरान बच्चों की सुरक्षा के लिए उनका स्थान ट्रैक करते हैं, तो धारा 9(3) लागू नहीं हो सकती।"
+    verified_by: null

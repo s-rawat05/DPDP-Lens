@@ -1,0 +1,39 @@
+{
+  "_comment": "SAMPLE (synthetic) fest registration form used by the golden test. Not a real organisation's form. The expected findings come from the DPDP Lens build prompt (Section 11).",
+  "sample": true,
+  "purpose": "event_registration",
+  "org_type": "educational_institution",
+  "necessity_answers": {
+    "f3": true
+  },
+  "context_answers": {
+    "audience_may_include_children": true
+  },
+  "form": {
+    "source_type": "google_form",
+    "source_url": null,
+    "title": "TechnoFest 2026 - Participant Registration (sample)",
+    "description_text": "Register for TechnoFest 2026, a two-day tech fest open to school and college students. Seats are limited, so register early!",
+    "sections": [],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "Full name", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f2", "position": 1, "label": "Email address", "help_text": "Your entry pass will be emailed here.", "input_type": "email", "required": true, "options": []},
+      {"field_id": "f3", "position": 2, "label": "Phone number", "help_text": "", "input_type": "phone", "required": true, "options": []},
+      {"field_id": "f4", "position": 3, "label": "Date of birth", "help_text": "", "input_type": "date", "required": true, "options": []},
+      {"field_id": "f5", "position": 4, "label": "College / School name", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f6", "position": 5, "label": "Aadhaar number", "help_text": "12-digit number", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f7", "position": 6, "label": "Which events will you join?", "help_text": "", "input_type": "checkbox", "required": true, "options": ["Hackathon", "Quiz", "Robo Wars", "Open Mic"]},
+      {"field_id": "f8", "position": 7, "label": "T-shirt size", "help_text": "", "input_type": "dropdown", "required": false, "options": ["S", "M", "L", "XL"]}
+    ],
+    "links": [],
+    "structure_hash": ""
+  },
+  "expected_golden_rows": [
+    {"row": "f6", "label": "Aadhaar number", "rule_id": "R-NECESSITY", "refs": ["Section 6(1)"], "fix_action": "remove", "finding": "Not needed to register for a fest"},
+    {"row": "f3", "label": "Phone number", "rule_id": "R-FIELD-PURPOSE", "refs": ["Section 5(1)", "Rule 3"], "fix_action": "state_field_purpose", "finding": "Collected with no stated purpose"},
+    {"row": "f4", "label": "Date of birth", "rule_id": "R-CHILD-CONSENT", "refs": ["Section 9(1)", "Rule 10"], "fix_action": "add_child_consent", "finding": "Some participants may be under 18"},
+    {"row": "group:notice", "label": "Whole form", "rule_id": "R-NOTICE-PRESENT", "also_rule_ids": ["R-WITHDRAWAL"], "refs": ["Section 5(1)", "Section 6(4)", "Rule 3"], "fix_action": "add_notice", "finding": "No privacy notice and no way to withdraw consent"},
+    {"row": "group:contact", "label": "Whole form", "rule_id": "R-CONTACT", "refs": ["Section 8(9)", "Rule 9"], "fix_action": "add_contact_block", "finding": "No contact person"},
+    {"row": "group:erasure", "label": "Whole form", "rule_id": "R-ERASURE-PLAN", "refs": ["Section 8(7)"], "fix_action": "add_notice", "finding": "No deletion date"}
+  ]
+}

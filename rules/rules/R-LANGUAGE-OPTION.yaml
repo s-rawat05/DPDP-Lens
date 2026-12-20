@@ -1,0 +1,16 @@
+id: R-LANGUAGE-OPTION
+title: "Notice can be read in English or an Eighth Schedule language"
+title_hi: "सूचना अंग्रेज़ी या आठवीं अनुसूची की किसी भाषा में पढ़ी जा सकती है"
+refs:
+  - { instrument: "DPDP Act 2023", provision: "Section 5(3)" }
+  - { instrument: "DPDP Act 2023", provision: "Section 6(3)" }
+level: should
+scope: form
+applies_if: "form.has_personal_data"
+check: "signals.language_option"
+message_en: "People are not offered the notice in another language."
+message_hi: "लोगों को सूचना किसी अन्य भाषा में उपलब्ध नहीं कराई गई है।"
+fix: { action: add_notice, slot: language_note, group: notice, label_en: "Publish the notice with the English and Hindi toggle", label_hi: "अंग्रेज़ी और हिंदी विकल्प के साथ सूचना प्रकाशित करें" }
+effective_from: "2027-05-13"
+verified_by: null
+version: 1

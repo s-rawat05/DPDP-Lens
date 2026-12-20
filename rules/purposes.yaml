@@ -1,0 +1,632 @@
+# Purpose x data-type necessity matrix (Section 6(1): consent is limited to personal data
+# that is necessary for the specified purpose).
+#
+# necessity: needed | conditional | excessive
+#   conditional -> the user answers ONE yes/no question; yes => needed, no => if_no (excessive).
+# The FINAL necessity is always computed from this matrix + the user's answer, never by an LLM.
+#
+# Groups: `contact_method` - one contact method is enough. The first group member present on the
+# form (in the order listed under groups) counts as needed; further members use `when_group_satisfied`.
+#
+# Hindi strings are drafts (marked "Review translation" in the UI until reviewed).
+version: 1
+
+groups:
+  contact_method: [email, phone]
+
+age_question:
+  label_en: "Are you 18 or older?"
+  label_hi: "क्या आपकी आयु 18 वर्ष या उससे अधिक है?"
+  input_type: choice
+  options_en: ["Yes", "No"]
+  options_hi: ["हाँ", "नहीं"]
+
+defaults:
+  personal:
+    necessity: conditional
+    question_en: "Do you really need “{label}” for {purpose}?"
+    question_hi: "क्या {purpose} के लिए आपको सच में “{label}” की ज़रूरत है?"
+    if_no: {action: remove, reason_en: "Not needed for this purpose, so it should not be collected.", reason_hi: "इस उद्देश्य के लिए आवश्यक नहीं है, इसलिए इसे एकत्र नहीं करना चाहिए।"}
+  high_risk:
+    necessity: excessive
+    action: remove
+    reason_en: "Sensitive data that this purpose does not normally need."
+    reason_hi: "संवेदनशील डेटा, जिसकी इस उद्देश्य के लिए सामान्यतः आवश्यकता नहीं होती।"
+
+_shared:
+  dob_replace: &dob_replace
+    necessity: excessive
+    action: replace
+    reason_en: "A full date of birth is more than you need. Ask only whether the person is 18 or older."
+    reason_hi: "पूरी जन्म तिथि आवश्यकता से अधिक है। केवल यह पूछें कि व्यक्ति 18 वर्ष या उससे अधिक है या नहीं।"
+    replacement: age_question
+  aadhaar_remove: &aadhaar_remove
+    necessity: excessive
+    action: remove
+    reason_en: "Aadhaar is not needed for this purpose. Remove the field."
+    reason_hi: "इस उद्देश्य के लिए आधार आवश्यक नहीं है। यह फ़ील्ड हटा दें।"
+  email_needed: &email_needed
+    necessity: needed
+    group: contact_method
+    reason_en: "One contact method is needed to reach the person about this."
+    reason_hi: "इस बारे में संपर्क करने के लिए एक संपर्क माध्यम आवश्यक है।"
+  phone_contact: &phone_contact
+    necessity: needed
+    group: contact_method
+    reason_en: "One contact method is needed to reach the person about this."
+    reason_hi: "इस बारे में संपर्क करने के लिए एक संपर्क माध्यम आवश्यक है।"
+    when_group_satisfied:
+      necessity: conditional
+      question_en: "You already ask for an email. Will you also call or text people, for example about schedule changes?"
+      question_hi: "आप पहले से ईमेल ले रहे हैं। क्या आप लोगों को कॉल या मैसेज भी करेंगे, जैसे कार्यक्रम में बदलाव के बारे में?"
+      if_no: {action: make_optional, reason_en: "One contact method is enough. Make the second one optional.", reason_hi: "एक संपर्क माध्यम पर्याप्त है। दूसरे को वैकल्पिक बनाएँ।"}
+  name_needed: &name_needed
+    necessity: needed
+    reason_en: "Needed to identify the person."
+    reason_hi: "व्यक्ति की पहचान के लिए आवश्यक।"
+  religion_remove: &religion_remove
+    necessity: excessive
+    action: remove
+    reason_en: "Religion or caste is not needed for this purpose."
+    reason_hi: "इस उद्देश्य के लिए धर्म या जाति आवश्यक नहीं है।"
+  health_remove: &health_remove
+    necessity: excessive
+    action: remove
+    reason_en: "Health information is not needed for this purpose."
+    reason_hi: "इस उद्देश्य के लिए स्वास्थ्य संबंधी जानकारी आवश्यक नहीं है।"
+  bank_remove: &bank_remove
+    necessity: excessive
+    action: remove
+    reason_en: "Bank or card details should not be collected on a form for this purpose."
+    reason_hi: "इस उद्देश्य के लिए फ़ॉर्म पर बैंक या कार्ड विवरण नहीं लेने चाहिए।"
+
+purposes:
+  event_registration:
+    label_en: Event registration
+    label_hi: कार्यक्रम पंजीकरण
+    enables_en: registering you for the event and sending you entry details and updates
+    enables_hi: कार्यक्रम के लिए आपका पंजीकरण करना और आपको प्रवेश विवरण व सूचनाएँ भेजना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: *phone_contact
+      institution_name:
+        necessity: needed
+        reason_en: "Needed to confirm eligibility and print certificates."
+        reason_hi: "पात्रता की पुष्टि और प्रमाणपत्र छापने के लिए आवश्यक।"
+      course_or_class:
+        necessity: conditional
+        question_en: "Does any event depend on the participant's course or year?"
+        question_hi: "क्या कोई कार्यक्रम प्रतिभागी के पाठ्यक्रम या वर्ष पर निर्भर है?"
+        if_no: {action: remove, reason_en: "Course or year is not needed to register.", reason_hi: "पंजीकरण के लिए पाठ्यक्रम या वर्ष आवश्यक नहीं है।"}
+      roll_or_enrolment_no:
+        necessity: conditional
+        question_en: "Is this event for students of one institution only?"
+        question_hi: "क्या यह कार्यक्रम केवल एक संस्थान के छात्रों के लिए है?"
+        if_no: {action: remove, reason_en: "A roll number is only needed for students-only events.", reason_hi: "रोल नंबर केवल छात्रों के लिए सीमित कार्यक्रमों में आवश्यक है।"}
+      date_of_birth: *dob_replace
+      age_or_age_band:
+        necessity: needed
+        reason_en: "An 18-or-older question helps you know when parental consent is needed."
+        reason_hi: "18 वर्ष या अधिक का प्रश्न यह जानने में मदद करता है कि अभिभावक की सहमति कब चाहिए।"
+      aadhaar_number: *aadhaar_remove
+      photo:
+        necessity: conditional
+        question_en: "Will you print ID cards or badges with photos?"
+        question_hi: "क्या आप फ़ोटो वाले पहचान पत्र या बैज छापेंगे?"
+        if_no: {action: remove, reason_en: "A photo is only needed if you print ID cards.", reason_hi: "फ़ोटो की आवश्यकता केवल पहचान पत्र छापने पर है।"}
+      gender:
+        necessity: conditional
+        question_en: "Do you need gender for accommodation or gender-category events?"
+        question_hi: "क्या आवास या लिंग-आधारित श्रेणी के कार्यक्रमों के लिए लिंग की आवश्यकता है?"
+        if_no: {action: make_optional, reason_en: "Gender is only needed for accommodation or category events. Make it optional.", reason_hi: "लिंग केवल आवास या श्रेणी कार्यक्रमों के लिए आवश्यक है। इसे वैकल्पिक बनाएँ।"}
+      postal_address:
+        necessity: conditional
+        question_en: "Will you post anything (prizes, kits) to participants?"
+        question_hi: "क्या आप प्रतिभागियों को कुछ (पुरस्कार, किट) डाक से भेजेंगे?"
+        if_no: {action: remove, reason_en: "An address is not needed to register.", reason_hi: "पंजीकरण के लिए पते की आवश्यकता नहीं है।"}
+      emergency_contact:
+        necessity: conditional
+        question_en: "Is this an overnight, outdoor or physical event where you need an emergency contact?"
+        question_hi: "क्या यह रात भर का, बाहरी या शारीरिक कार्यक्रम है जिसमें आपातकालीन संपर्क चाहिए?"
+        if_no: {action: remove, reason_en: "An emergency contact is not needed for this event.", reason_hi: "इस कार्यक्रम के लिए आपातकालीन संपर्क आवश्यक नहीं है।"}
+      payment_reference:
+        necessity: conditional
+        question_en: "Is there a registration fee?"
+        question_hi: "क्या पंजीकरण शुल्क है?"
+        if_no: {action: remove, reason_en: "No fee, so no payment reference is needed.", reason_hi: "कोई शुल्क नहीं है, इसलिए भुगतान संदर्भ आवश्यक नहीं है।"}
+      social_media_handle:
+        necessity: conditional
+        question_en: "Do you need social media handles, for example to tag winners?"
+        question_hi: "क्या आपको सोशल मीडिया हैंडल चाहिए, जैसे विजेताओं को टैग करने के लिए?"
+        if_no: {action: make_optional, reason_en: "Social handles are not needed to register. Make it optional.", reason_hi: "पंजीकरण के लिए सोशल हैंडल आवश्यक नहीं हैं। इसे वैकल्पिक बनाएँ।"}
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+      bank_or_upi_details: *bank_remove
+      parent_guardian_details:
+        necessity: conditional
+        question_en: "Can people under 18 register for this event?"
+        question_hi: "क्या 18 वर्ष से कम आयु के लोग इस कार्यक्रम के लिए पंजीकरण कर सकते हैं?"
+        if_no: {action: remove, reason_en: "Guardian details are only needed for participants under 18.", reason_hi: "अभिभावक विवरण केवल 18 वर्ष से कम आयु वालों के लिए आवश्यक है।"}
+
+  competition_or_hackathon:
+    label_en: Competition or hackathon
+    label_hi: प्रतियोगिता या हैकाथॉन
+    enables_en: registering your team, judging entries and sending results and prizes
+    enables_hi: आपकी टीम का पंजीकरण, प्रविष्टियों का मूल्यांकन और परिणाम व पुरस्कार भेजना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: *phone_contact
+      institution_name:
+        necessity: needed
+        reason_en: "Needed to check eligibility rules for teams."
+        reason_hi: "टीमों के लिए पात्रता नियम जाँचने हेतु आवश्यक।"
+      course_or_class:
+        necessity: conditional
+        question_en: "Do eligibility rules depend on course or year?"
+        question_hi: "क्या पात्रता नियम पाठ्यक्रम या वर्ष पर निर्भर हैं?"
+        if_no: {action: remove, reason_en: "Course or year is not needed.", reason_hi: "पाठ्यक्रम या वर्ष आवश्यक नहीं है।"}
+      roll_or_enrolment_no:
+        necessity: conditional
+        question_en: "Is the competition only for students of one institution?"
+        question_hi: "क्या प्रतियोगिता केवल एक संस्थान के छात्रों के लिए है?"
+        if_no: {action: remove, reason_en: "A roll number is only needed for students-only competitions.", reason_hi: "रोल नंबर केवल छात्रों तक सीमित प्रतियोगिताओं में आवश्यक है।"}
+      social_media_handle:
+        necessity: conditional
+        question_en: "Do you review GitHub or portfolio links as part of judging?"
+        question_hi: "क्या आप मूल्यांकन के लिए GitHub या पोर्टफ़ोलियो लिंक देखते हैं?"
+        if_no: {action: make_optional, reason_en: "Profile links are not needed. Make them optional.", reason_hi: "प्रोफ़ाइल लिंक आवश्यक नहीं हैं। इन्हें वैकल्पिक बनाएँ।"}
+      date_of_birth: *dob_replace
+      age_or_age_band:
+        necessity: needed
+        reason_en: "An 18-or-older question tells you when parental consent is needed."
+        reason_hi: "18 वर्ष या अधिक का प्रश्न बताता है कि अभिभावक की सहमति कब चाहिए।"
+      aadhaar_number: *aadhaar_remove
+      photo:
+        necessity: conditional
+        question_en: "Will you print ID badges with photos?"
+        question_hi: "क्या आप फ़ोटो वाले पहचान बैज छापेंगे?"
+        if_no: {action: remove, reason_en: "A photo is only needed for photo ID badges.", reason_hi: "फ़ोटो केवल फ़ोटो पहचान बैज के लिए आवश्यक है।"}
+      gender:
+        necessity: conditional
+        question_en: "Do you provide accommodation or run gender-category tracks?"
+        question_hi: "क्या आप आवास देते हैं या लिंग-आधारित ट्रैक चलाते हैं?"
+        if_no: {action: make_optional, reason_en: "Make gender optional.", reason_hi: "लिंग को वैकल्पिक बनाएँ।"}
+      postal_address:
+        necessity: conditional
+        question_en: "Will you post prizes or kits to participants?"
+        question_hi: "क्या आप प्रतिभागियों को पुरस्कार या किट डाक से भेजेंगे?"
+        if_no: {action: remove, reason_en: "An address is not needed.", reason_hi: "पता आवश्यक नहीं है।"}
+      bank_or_upi_details:
+        necessity: conditional
+        question_en: "Will you transfer prize money directly to winners' accounts?"
+        question_hi: "क्या आप पुरस्कार राशि सीधे विजेताओं के खाते में भेजेंगे?"
+        if_no: {action: remove, reason_en: "Collect bank details only from winners, later.", reason_hi: "बैंक विवरण केवल विजेताओं से, बाद में लें।"}
+      payment_reference:
+        necessity: conditional
+        question_en: "Is there a registration fee?"
+        question_hi: "क्या पंजीकरण शुल्क है?"
+        if_no: {action: remove, reason_en: "No fee, so no payment reference is needed.", reason_hi: "कोई शुल्क नहीं, इसलिए भुगतान संदर्भ आवश्यक नहीं।"}
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+
+  admission_application:
+    label_en: Admission application
+    label_hi: प्रवेश आवेदन
+    enables_en: assessing your application for admission and contacting you about it
+    enables_hi: प्रवेश के लिए आपके आवेदन का मूल्यांकन करना और इस बारे में आपसे संपर्क करना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: *phone_contact
+      date_of_birth:
+        necessity: needed
+        reason_en: "Admission rules often depend on exact age."
+        reason_hi: "प्रवेश नियम प्रायः सटीक आयु पर निर्भर करते हैं।"
+      age_or_age_band: {necessity: needed, reason_en: "Admission rules depend on age.", reason_hi: "प्रवेश नियम आयु पर निर्भर करते हैं।"}
+      postal_address: {necessity: needed, reason_en: "Needed for admission records and correspondence.", reason_hi: "प्रवेश अभिलेख और पत्राचार के लिए आवश्यक।"}
+      parent_guardian_details: {necessity: needed, reason_en: "Needed for applicants under 18 and for admission records.", reason_hi: "18 वर्ष से कम आवेदकों और प्रवेश अभिलेख के लिए आवश्यक।"}
+      institution_name: {necessity: needed, reason_en: "Previous school or college is part of the application.", reason_hi: "पिछला विद्यालय या कॉलेज आवेदन का हिस्सा है।"}
+      course_or_class: {necessity: needed, reason_en: "Needed to know which course you are applying for.", reason_hi: "यह जानने के लिए आवश्यक कि आप किस पाठ्यक्रम के लिए आवेदन कर रहे हैं।"}
+      photo: {necessity: needed, reason_en: "Needed for admission records and ID card.", reason_hi: "प्रवेश अभिलेख और पहचान पत्र के लिए आवश्यक।"}
+      signature:
+        necessity: conditional
+        question_en: "Do you need a signed declaration with the application?"
+        question_hi: "क्या आवेदन के साथ हस्ताक्षरित घोषणा आवश्यक है?"
+        if_no: {action: remove, reason_en: "A signature is not needed.", reason_hi: "हस्ताक्षर आवश्यक नहीं है।"}
+      gender: {necessity: needed, reason_en: "Often needed for hostel allotment and reporting.", reason_hi: "छात्रावास आवंटन और रिपोर्टिंग के लिए प्रायः आवश्यक।"}
+      religion_or_caste:
+        necessity: conditional
+        question_en: "Do you apply category-based reservation that legally needs this?"
+        question_hi: "क्या आप श्रेणी-आधारित आरक्षण लागू करते हैं जिसके लिए यह कानूनी रूप से आवश्यक है?"
+        if_no: {action: remove, reason_en: "Religion or caste is not needed without reservation rules.", reason_hi: "आरक्षण नियमों के बिना धर्म या जाति आवश्यक नहीं है।"}
+      aadhaar_number:
+        necessity: conditional
+        question_en: "Does a law or regulator require you to collect Aadhaar for admission?"
+        question_hi: "क्या कोई कानून या नियामक प्रवेश के लिए आधार लेना अनिवार्य करता है?"
+        if_no: {action: remove, reason_en: "Do not collect Aadhaar unless a law requires it.", reason_hi: "जब तक कोई कानून अनिवार्य न करे, आधार न लें।"}
+      other_government_id:
+        necessity: conditional
+        question_en: "Do you need an ID document to verify identity for admission?"
+        question_hi: "क्या प्रवेश के लिए पहचान सत्यापित करने हेतु पहचान दस्तावेज़ आवश्यक है?"
+        if_no: {action: remove, reason_en: "An ID document is not needed.", reason_hi: "पहचान दस्तावेज़ आवश्यक नहीं है।"}
+      disability_information:
+        necessity: conditional
+        question_en: "Do you offer disability-based reservation or support that needs this?"
+        question_hi: "क्या आप दिव्यांगता-आधारित आरक्षण या सहायता देते हैं जिसके लिए यह आवश्यक है?"
+        if_no: {action: make_optional, reason_en: "Make it optional and explain why you ask.", reason_hi: "इसे वैकल्पिक बनाएँ और बताएँ कि क्यों पूछ रहे हैं।"}
+      payment_reference: {necessity: needed, reason_en: "Needed to match application fee payments.", reason_hi: "आवेदन शुल्क भुगतान मिलाने के लिए आवश्यक।"}
+      bank_or_upi_details: *bank_remove
+      health_information:
+        necessity: conditional
+        question_en: "Is a medical fitness record legally required for this course?"
+        question_hi: "क्या इस पाठ्यक्रम के लिए चिकित्सा फिटनेस रिकॉर्ड कानूनी रूप से आवश्यक है?"
+        if_no: {action: remove, reason_en: "Health data is not needed for admission.", reason_hi: "प्रवेश के लिए स्वास्थ्य डेटा आवश्यक नहीं है।"}
+
+  coaching_enquiry:
+    label_en: Coaching enquiry
+    label_hi: कोचिंग पूछताछ
+    enables_en: answering your enquiry about our courses
+    enables_hi: हमारे पाठ्यक्रमों के बारे में आपकी पूछताछ का उत्तर देना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: *phone_contact
+      course_or_class: {necessity: needed, reason_en: "Needed to suggest the right batch.", reason_hi: "सही बैच सुझाने के लिए आवश्यक।"}
+      institution_name:
+        necessity: conditional
+        question_en: "Do you need the student's current school to answer the enquiry?"
+        question_hi: "क्या पूछताछ का उत्तर देने के लिए छात्र का वर्तमान विद्यालय आवश्यक है?"
+        if_no: {action: remove, reason_en: "Not needed for an enquiry.", reason_hi: "पूछताछ के लिए आवश्यक नहीं।"}
+      date_of_birth: *dob_replace
+      age_or_age_band: {necessity: needed, reason_en: "Tells you when parental consent is needed.", reason_hi: "बताता है कि अभिभावक की सहमति कब चाहिए।"}
+      parent_guardian_details:
+        necessity: conditional
+        question_en: "Do students under 18 send enquiries?"
+        question_hi: "क्या 18 वर्ष से कम आयु के छात्र पूछताछ भेजते हैं?"
+        if_no: {action: remove, reason_en: "Guardian details only matter for under-18s.", reason_hi: "अभिभावक विवरण केवल 18 वर्ष से कम आयु वालों के लिए।"}
+      postal_address: {necessity: excessive, action: remove, reason_en: "An address is not needed to answer an enquiry.", reason_hi: "पूछताछ का उत्तर देने के लिए पता आवश्यक नहीं है।"}
+      aadhaar_number: *aadhaar_remove
+      photo: {necessity: excessive, action: remove, reason_en: "A photo is not needed for an enquiry.", reason_hi: "पूछताछ के लिए फ़ोटो आवश्यक नहीं है।"}
+      gender: {necessity: excessive, action: remove, reason_en: "Gender is not needed for an enquiry.", reason_hi: "पूछताछ के लिए लिंग आवश्यक नहीं है।"}
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+      bank_or_upi_details: *bank_remove
+
+  course_enrolment:
+    label_en: Course enrolment
+    label_hi: पाठ्यक्रम नामांकन
+    enables_en: enrolling you in the course, running classes and issuing certificates
+    enables_hi: पाठ्यक्रम में आपका नामांकन, कक्षाएँ चलाना और प्रमाणपत्र जारी करना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: *phone_contact
+      course_or_class: {necessity: needed, reason_en: "Needed to place you in the right course.", reason_hi: "सही पाठ्यक्रम में रखने के लिए आवश्यक।"}
+      institution_name:
+        necessity: conditional
+        question_en: "Does enrolment depend on the learner's school or college?"
+        question_hi: "क्या नामांकन शिक्षार्थी के विद्यालय या कॉलेज पर निर्भर है?"
+        if_no: {action: remove, reason_en: "Not needed to enrol.", reason_hi: "नामांकन के लिए आवश्यक नहीं।"}
+      date_of_birth: *dob_replace
+      age_or_age_band: {necessity: needed, reason_en: "Tells you when parental consent is needed.", reason_hi: "बताता है कि अभिभावक की सहमति कब चाहिए।"}
+      parent_guardian_details:
+        necessity: conditional
+        question_en: "Can learners under 18 enrol?"
+        question_hi: "क्या 18 वर्ष से कम आयु के शिक्षार्थी नामांकन कर सकते हैं?"
+        if_no: {action: remove, reason_en: "Guardian details only matter for under-18s.", reason_hi: "अभिभावक विवरण केवल 18 वर्ष से कम आयु वालों के लिए।"}
+      payment_reference: {necessity: needed, reason_en: "Needed to match fee payments.", reason_hi: "शुल्क भुगतान मिलाने के लिए आवश्यक।"}
+      postal_address:
+        necessity: conditional
+        question_en: "Will you post study material or certificates?"
+        question_hi: "क्या आप अध्ययन सामग्री या प्रमाणपत्र डाक से भेजेंगे?"
+        if_no: {action: remove, reason_en: "An address is not needed.", reason_hi: "पता आवश्यक नहीं है।"}
+      photo:
+        necessity: conditional
+        question_en: "Will you issue a photo ID card?"
+        question_hi: "क्या आप फ़ोटो पहचान पत्र जारी करेंगे?"
+        if_no: {action: remove, reason_en: "A photo is only needed for photo ID cards.", reason_hi: "फ़ोटो केवल फ़ोटो पहचान पत्र के लिए आवश्यक है।"}
+      aadhaar_number: *aadhaar_remove
+      gender:
+        necessity: conditional
+        question_en: "Do you need gender, for example for hostel or batch allocation?"
+        question_hi: "क्या आपको लिंग की आवश्यकता है, जैसे छात्रावास या बैच आवंटन के लिए?"
+        if_no: {action: make_optional, reason_en: "Make gender optional.", reason_hi: "लिंग को वैकल्पिक बनाएँ।"}
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+      bank_or_upi_details: *bank_remove
+
+  patient_intake:
+    label_en: Patient intake
+    label_hi: रोगी पंजीकरण
+    enables_en: providing you health care and keeping your treatment records
+    enables_hi: आपको स्वास्थ्य सेवा देना और आपके उपचार का रिकॉर्ड रखना
+    matrix:
+      full_name: *name_needed
+      phone: {necessity: needed, group: contact_method, reason_en: "Needed to contact the patient.", reason_hi: "रोगी से संपर्क के लिए आवश्यक।"}
+      email:
+        necessity: needed
+        group: contact_method
+        reason_en: "Needed to contact the patient."
+        reason_hi: "रोगी से संपर्क के लिए आवश्यक।"
+        when_group_satisfied:
+          necessity: conditional
+          question_en: "You already ask for a phone number. Do you also send reports or reminders by email?"
+          question_hi: "आप पहले से फ़ोन नंबर ले रहे हैं। क्या आप रिपोर्ट या रिमाइंडर ईमेल से भी भेजते हैं?"
+          if_no: {action: make_optional, reason_en: "One contact method is enough. Make email optional.", reason_hi: "एक संपर्क माध्यम पर्याप्त है। ईमेल को वैकल्पिक बनाएँ।"}
+      date_of_birth: {necessity: needed, reason_en: "Age affects diagnosis and dosage.", reason_hi: "आयु निदान और दवा की मात्रा को प्रभावित करती है।"}
+      age_or_age_band: {necessity: needed, reason_en: "Age affects diagnosis and dosage.", reason_hi: "आयु निदान और दवा की मात्रा को प्रभावित करती है।"}
+      gender: {necessity: needed, reason_en: "Relevant to clinical care.", reason_hi: "नैदानिक देखभाल के लिए प्रासंगिक।"}
+      health_information: {necessity: needed, reason_en: "Needed to provide treatment.", reason_hi: "उपचार देने के लिए आवश्यक।"}
+      disability_information: {necessity: needed, reason_en: "Relevant to care and access needs.", reason_hi: "देखभाल और पहुँच आवश्यकताओं के लिए प्रासंगिक।"}
+      emergency_contact: {necessity: needed, reason_en: "Needed in a medical emergency.", reason_hi: "चिकित्सा आपात स्थिति में आवश्यक।"}
+      postal_address:
+        necessity: conditional
+        question_en: "Do you need the address for records, home visits or referrals?"
+        question_hi: "क्या रिकॉर्ड, घर पर विज़िट या रेफ़रल के लिए पता आवश्यक है?"
+        if_no: {action: make_optional, reason_en: "Make the address optional.", reason_hi: "पते को वैकल्पिक बनाएँ।"}
+      parent_guardian_details:
+        necessity: conditional
+        question_en: "Do you treat patients under 18?"
+        question_hi: "क्या आप 18 वर्ष से कम आयु के रोगियों का उपचार करते हैं?"
+        if_no: {action: remove, reason_en: "Guardian details only matter for minors.", reason_hi: "अभिभावक विवरण केवल नाबालिगों के लिए।"}
+      aadhaar_number:
+        necessity: conditional
+        question_en: "Does a scheme or law you operate under require Aadhaar (for example a government health scheme)?"
+        question_hi: "क्या कोई योजना या कानून आधार अनिवार्य करता है (जैसे सरकारी स्वास्थ्य योजना)?"
+        if_no: {action: remove, reason_en: "Do not collect Aadhaar unless a law or scheme requires it.", reason_hi: "जब तक कानून या योजना अनिवार्य न करे, आधार न लें।"}
+      other_government_id:
+        necessity: conditional
+        question_en: "Do you need an ID document, for example for insurance or a health scheme?"
+        question_hi: "क्या आपको पहचान दस्तावेज़ चाहिए, जैसे बीमा या स्वास्थ्य योजना के लिए?"
+        if_no: {action: remove, reason_en: "An ID document is not needed.", reason_hi: "पहचान दस्तावेज़ आवश्यक नहीं है।"}
+      payment_reference: {necessity: needed, reason_en: "Needed to match payments.", reason_hi: "भुगतान मिलाने के लिए आवश्यक।"}
+      religion_or_caste: *religion_remove
+      bank_or_upi_details: *bank_remove
+      photo: {necessity: excessive, action: remove, reason_en: "A photo is not needed for intake.", reason_hi: "पंजीकरण के लिए फ़ोटो आवश्यक नहीं है।"}
+
+  appointment_booking:
+    label_en: Appointment booking
+    label_hi: अपॉइंटमेंट बुकिंग
+    enables_en: booking your appointment and reminding you about it
+    enables_hi: आपका अपॉइंटमेंट बुक करना और आपको इसकी याद दिलाना
+    matrix:
+      full_name: *name_needed
+      phone: {necessity: needed, group: contact_method, reason_en: "Needed to confirm or reschedule the appointment.", reason_hi: "अपॉइंटमेंट की पुष्टि या बदलाव के लिए आवश्यक।"}
+      email:
+        necessity: needed
+        group: contact_method
+        reason_en: "Needed to confirm the appointment."
+        reason_hi: "अपॉइंटमेंट की पुष्टि के लिए आवश्यक।"
+        when_group_satisfied:
+          necessity: conditional
+          question_en: "You already ask for a phone number. Do you also send confirmations by email?"
+          question_hi: "आप पहले से फ़ोन नंबर ले रहे हैं। क्या आप पुष्टि ईमेल से भी भेजते हैं?"
+          if_no: {action: make_optional, reason_en: "One contact method is enough. Make email optional.", reason_hi: "एक संपर्क माध्यम पर्याप्त है। ईमेल को वैकल्पिक बनाएँ।"}
+      age_or_age_band: {necessity: needed, reason_en: "Tells you when a guardian must book.", reason_hi: "बताता है कि कब अभिभावक को बुक करना चाहिए।"}
+      date_of_birth: *dob_replace
+      health_information:
+        necessity: conditional
+        question_en: "Do you need the reason for the visit before the appointment (for example to pick the right doctor)?"
+        question_hi: "क्या अपॉइंटमेंट से पहले मिलने का कारण आवश्यक है (जैसे सही डॉक्टर चुनने के लिए)?"
+        if_no: {action: make_optional, reason_en: "Ask for health details at the visit, not when booking.", reason_hi: "स्वास्थ्य विवरण बुकिंग के समय नहीं, मुलाक़ात पर पूछें।"}
+      gender:
+        necessity: conditional
+        question_en: "Does gender affect which doctor or slot is offered?"
+        question_hi: "क्या लिंग से तय होता है कि कौन-सा डॉक्टर या स्लॉट दिया जाए?"
+        if_no: {action: remove, reason_en: "Gender is not needed to book.", reason_hi: "बुकिंग के लिए लिंग आवश्यक नहीं है।"}
+      postal_address: {necessity: excessive, action: remove, reason_en: "An address is not needed to book an appointment.", reason_hi: "अपॉइंटमेंट बुक करने के लिए पता आवश्यक नहीं है।"}
+      aadhaar_number: *aadhaar_remove
+      religion_or_caste: *religion_remove
+      bank_or_upi_details: *bank_remove
+      payment_reference:
+        necessity: conditional
+        question_en: "Do people pay when booking?"
+        question_hi: "क्या लोग बुकिंग के समय भुगतान करते हैं?"
+        if_no: {action: remove, reason_en: "No payment, so no reference is needed.", reason_hi: "भुगतान नहीं, इसलिए संदर्भ आवश्यक नहीं।"}
+
+  job_or_internship_application:
+    label_en: Job or internship application
+    label_hi: नौकरी या इंटर्नशिप आवेदन
+    enables_en: assessing your application and contacting you about interviews
+    enables_hi: आपके आवेदन का मूल्यांकन और साक्षात्कार के बारे में संपर्क करना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: *phone_contact
+      institution_name: {necessity: needed, reason_en: "Education is part of the application.", reason_hi: "शिक्षा आवेदन का हिस्सा है।"}
+      course_or_class: {necessity: needed, reason_en: "Education is part of the application.", reason_hi: "शिक्षा आवेदन का हिस्सा है।"}
+      social_media_handle:
+        necessity: conditional
+        question_en: "Do you review LinkedIn, GitHub or portfolio links when shortlisting?"
+        question_hi: "क्या आप शॉर्टलिस्ट करते समय LinkedIn, GitHub या पोर्टफ़ोलियो लिंक देखते हैं?"
+        if_no: {action: make_optional, reason_en: "Make profile links optional.", reason_hi: "प्रोफ़ाइल लिंक को वैकल्पिक बनाएँ।"}
+      free_text_personal: {necessity: needed, reason_en: "Cover notes are part of the application.", reason_hi: "कवर नोट आवेदन का हिस्सा है।"}
+      postal_address:
+        necessity: conditional
+        question_en: "Do you need the full address at the application stage?"
+        question_hi: "क्या आवेदन के चरण में पूरा पता आवश्यक है?"
+        if_no: {action: replace, replacement: {label_en: "City you live in", label_hi: "आप किस शहर में रहते हैं", input_type: short_text}, reason_en: "Ask only for the city at this stage.", reason_hi: "इस चरण में केवल शहर पूछें।"}
+      date_of_birth: *dob_replace
+      age_or_age_band: {necessity: needed, reason_en: "Confirms the applicant is old enough to work.", reason_hi: "पुष्टि करता है कि आवेदक काम करने की आयु का है।"}
+      gender:
+        necessity: conditional
+        question_en: "Do you need gender for a stated diversity programme?"
+        question_hi: "क्या किसी घोषित विविधता कार्यक्रम के लिए लिंग आवश्यक है?"
+        if_no: {action: make_optional, reason_en: "Make gender optional.", reason_hi: "लिंग को वैकल्पिक बनाएँ।"}
+      photo: {necessity: excessive, action: remove, reason_en: "A photo is not needed to assess an application.", reason_hi: "आवेदन के मूल्यांकन के लिए फ़ोटो आवश्यक नहीं है।"}
+      aadhaar_number: {necessity: excessive, action: remove, reason_en: "Collect ID only after an offer, if a law requires it.", reason_hi: "पहचान केवल प्रस्ताव के बाद, कानूनन आवश्यक होने पर लें।"}
+      pan_number: {necessity: excessive, action: remove, reason_en: "PAN is only needed after an offer, for payroll.", reason_hi: "पैन केवल प्रस्ताव के बाद वेतन के लिए आवश्यक है।"}
+      bank_or_upi_details: {necessity: excessive, action: remove, reason_en: "Bank details are only needed after an offer.", reason_hi: "बैंक विवरण केवल प्रस्ताव के बाद आवश्यक है।"}
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+      parent_guardian_details: {necessity: excessive, action: remove, reason_en: "Parent details are not needed for a job application.", reason_hi: "नौकरी के आवेदन के लिए माता-पिता का विवरण आवश्यक नहीं है।"}
+
+  club_membership:
+    label_en: Club membership
+    label_hi: क्लब सदस्यता
+    enables_en: adding you as a member and sending club updates
+    enables_hi: आपको सदस्य बनाना और क्लब की सूचनाएँ भेजना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: *phone_contact
+      institution_name: {necessity: needed, reason_en: "Membership is for students of the institution.", reason_hi: "सदस्यता संस्थान के छात्रों के लिए है।"}
+      course_or_class: {necessity: needed, reason_en: "Helps plan activities by year.", reason_hi: "वर्ष के अनुसार गतिविधियाँ योजना बनाने में मदद करता है।"}
+      roll_or_enrolment_no:
+        necessity: conditional
+        question_en: "Do you need to verify that members are enrolled students?"
+        question_hi: "क्या आपको सत्यापित करना है कि सदस्य नामांकित छात्र हैं?"
+        if_no: {action: remove, reason_en: "A roll number is not needed.", reason_hi: "रोल नंबर आवश्यक नहीं है।"}
+      date_of_birth: *dob_replace
+      age_or_age_band: {necessity: needed, reason_en: "Tells you when parental consent is needed.", reason_hi: "बताता है कि अभिभावक की सहमति कब चाहिए।"}
+      social_media_handle:
+        necessity: conditional
+        question_en: "Do you add members to a social media group?"
+        question_hi: "क्या आप सदस्यों को सोशल मीडिया समूह में जोड़ते हैं?"
+        if_no: {action: make_optional, reason_en: "Make it optional.", reason_hi: "इसे वैकल्पिक बनाएँ।"}
+      photo: {necessity: excessive, action: make_optional, reason_en: "A photo is not needed to join. Make it optional.", reason_hi: "सदस्यता के लिए फ़ोटो आवश्यक नहीं है। इसे वैकल्पिक बनाएँ।"}
+      gender: {necessity: excessive, action: make_optional, reason_en: "Gender is not needed to join. Make it optional.", reason_hi: "सदस्यता के लिए लिंग आवश्यक नहीं है। इसे वैकल्पिक बनाएँ।"}
+      postal_address: {necessity: excessive, action: remove, reason_en: "An address is not needed to join.", reason_hi: "सदस्यता के लिए पता आवश्यक नहीं है।"}
+      aadhaar_number: *aadhaar_remove
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+      bank_or_upi_details: *bank_remove
+
+  newsletter_signup:
+    label_en: Newsletter signup
+    label_hi: न्यूज़लेटर सदस्यता
+    enables_en: sending you our newsletter
+    enables_hi: आपको हमारा न्यूज़लेटर भेजना
+    matrix:
+      email: {necessity: needed, group: contact_method, reason_en: "Needed to send the newsletter.", reason_hi: "न्यूज़लेटर भेजने के लिए आवश्यक।"}
+      full_name:
+        necessity: conditional
+        question_en: "Do you personalise the newsletter with the reader's name?"
+        question_hi: "क्या आप न्यूज़लेटर को पाठक के नाम से व्यक्तिगत बनाते हैं?"
+        if_no: {action: make_optional, reason_en: "A name is not needed. Make it optional.", reason_hi: "नाम आवश्यक नहीं है। इसे वैकल्पिक बनाएँ।"}
+      phone:
+        necessity: conditional
+        group: contact_method
+        question_en: "Do you send the newsletter by SMS or WhatsApp?"
+        question_hi: "क्या आप न्यूज़लेटर SMS या WhatsApp से भेजते हैं?"
+        if_no: {action: remove, reason_en: "A phone number is not needed for an email newsletter.", reason_hi: "ईमेल न्यूज़लेटर के लिए फ़ोन नंबर आवश्यक नहीं है।"}
+      date_of_birth: *dob_replace
+      age_or_age_band: {necessity: needed, reason_en: "Tells you when parental consent is needed.", reason_hi: "बताता है कि अभिभावक की सहमति कब चाहिए।"}
+      postal_address: {necessity: excessive, action: remove, reason_en: "An address is not needed for a newsletter.", reason_hi: "न्यूज़लेटर के लिए पता आवश्यक नहीं है।"}
+      gender: {necessity: excessive, action: remove, reason_en: "Gender is not needed for a newsletter.", reason_hi: "न्यूज़लेटर के लिए लिंग आवश्यक नहीं है।"}
+      aadhaar_number: *aadhaar_remove
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+      bank_or_upi_details: *bank_remove
+      photo: {necessity: excessive, action: remove, reason_en: "A photo is not needed for a newsletter.", reason_hi: "न्यूज़लेटर के लिए फ़ोटो आवश्यक नहीं है।"}
+
+  feedback_survey:
+    label_en: Feedback survey
+    label_hi: प्रतिक्रिया सर्वेक्षण
+    enables_en: improving our events and services from your feedback
+    enables_hi: आपकी प्रतिक्रिया से हमारे कार्यक्रमों और सेवाओं में सुधार करना
+    matrix:
+      full_name:
+        necessity: conditional
+        question_en: "Do you need to know who gave the feedback (for example to reply)?"
+        question_hi: "क्या आपको जानना है कि प्रतिक्रिया किसने दी (जैसे उत्तर देने के लिए)?"
+        if_no: {action: make_optional, reason_en: "Feedback works anonymously. Make the name optional.", reason_hi: "प्रतिक्रिया गुमनाम भी हो सकती है। नाम वैकल्पिक बनाएँ।"}
+      email:
+        necessity: conditional
+        group: contact_method
+        question_en: "Will you reply to people who give feedback?"
+        question_hi: "क्या आप प्रतिक्रिया देने वालों को उत्तर देंगे?"
+        if_no: {action: make_optional, reason_en: "Make the email optional.", reason_hi: "ईमेल को वैकल्पिक बनाएँ।"}
+      phone:
+        necessity: conditional
+        group: contact_method
+        question_en: "Will you call people back about their feedback?"
+        question_hi: "क्या आप प्रतिक्रिया के बारे में लोगों को वापस कॉल करेंगे?"
+        if_no: {action: remove, reason_en: "A phone number is not needed for feedback.", reason_hi: "प्रतिक्रिया के लिए फ़ोन नंबर आवश्यक नहीं है।"}
+      age_or_age_band:
+        necessity: conditional
+        question_en: "Will you analyse feedback by age group?"
+        question_hi: "क्या आप आयु वर्ग के अनुसार प्रतिक्रिया का विश्लेषण करेंगे?"
+        if_no: {action: remove, reason_en: "Age is not needed.", reason_hi: "आयु आवश्यक नहीं है।"}
+      date_of_birth: {necessity: excessive, action: remove, reason_en: "A date of birth is not needed for feedback.", reason_hi: "प्रतिक्रिया के लिए जन्म तिथि आवश्यक नहीं है।"}
+      roll_or_enrolment_no: {necessity: excessive, action: remove, reason_en: "Linking feedback to a roll number removes anonymity.", reason_hi: "रोल नंबर से प्रतिक्रिया जोड़ने पर गुमनामी समाप्त होती है।"}
+      postal_address: {necessity: excessive, action: remove, reason_en: "An address is not needed for feedback.", reason_hi: "प्रतिक्रिया के लिए पता आवश्यक नहीं है।"}
+      aadhaar_number: *aadhaar_remove
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+      bank_or_upi_details: *bank_remove
+      photo: {necessity: excessive, action: remove, reason_en: "A photo is not needed for feedback.", reason_hi: "प्रतिक्रिया के लिए फ़ोटो आवश्यक नहीं है।"}
+
+  volunteer_signup:
+    label_en: Volunteer signup
+    label_hi: स्वयंसेवक पंजीकरण
+    enables_en: assigning you volunteer duties and coordinating with you
+    enables_hi: आपको स्वयंसेवा कार्य सौंपना और आपसे समन्वय करना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: {necessity: needed, reason_en: "Volunteers need to be reachable on the day.", reason_hi: "स्वयंसेवकों से उस दिन संपर्क आवश्यक है।"}
+      institution_name: {necessity: needed, reason_en: "Helps coordinate volunteer teams.", reason_hi: "स्वयंसेवक टीमों के समन्वय में मदद करता है।"}
+      course_or_class:
+        necessity: conditional
+        question_en: "Do you assign duties by course or year?"
+        question_hi: "क्या आप पाठ्यक्रम या वर्ष के अनुसार कार्य सौंपते हैं?"
+        if_no: {action: remove, reason_en: "Course or year is not needed.", reason_hi: "पाठ्यक्रम या वर्ष आवश्यक नहीं है।"}
+      emergency_contact:
+        necessity: conditional
+        question_en: "Do volunteers do physical or late-night duties?"
+        question_hi: "क्या स्वयंसेवक शारीरिक या देर रात के कार्य करते हैं?"
+        if_no: {action: remove, reason_en: "An emergency contact is not needed.", reason_hi: "आपातकालीन संपर्क आवश्यक नहीं है।"}
+      date_of_birth: *dob_replace
+      age_or_age_band: {necessity: needed, reason_en: "Tells you when parental consent is needed.", reason_hi: "बताता है कि अभिभावक की सहमति कब चाहिए।"}
+      gender:
+        necessity: conditional
+        question_en: "Do you need gender for accommodation or duty allocation?"
+        question_hi: "क्या आवास या कार्य आवंटन के लिए लिंग आवश्यक है?"
+        if_no: {action: make_optional, reason_en: "Make gender optional.", reason_hi: "लिंग को वैकल्पिक बनाएँ।"}
+      photo:
+        necessity: conditional
+        question_en: "Will you print volunteer ID badges with photos?"
+        question_hi: "क्या आप फ़ोटो वाले स्वयंसेवक बैज छापेंगे?"
+        if_no: {action: remove, reason_en: "A photo is only needed for photo badges.", reason_hi: "फ़ोटो केवल फ़ोटो बैज के लिए आवश्यक है।"}
+      aadhaar_number: *aadhaar_remove
+      religion_or_caste: *religion_remove
+      bank_or_upi_details: *bank_remove
+      health_information:
+        necessity: conditional
+        question_en: "Do duties involve physical activity where you must know about conditions or allergies?"
+        question_hi: "क्या कार्यों में शारीरिक गतिविधि है जहाँ आपको बीमारियों या एलर्जी के बारे में जानना ज़रूरी है?"
+        if_no: {action: remove, reason_en: "Health data is not needed.", reason_hi: "स्वास्थ्य डेटा आवश्यक नहीं है।"}
+
+  contact_enquiry:
+    label_en: Contact or enquiry form
+    label_hi: संपर्क या पूछताछ फ़ॉर्म
+    enables_en: answering your message
+    enables_hi: आपके संदेश का उत्तर देना
+    matrix:
+      full_name: *name_needed
+      email: *email_needed
+      phone: *phone_contact
+      free_text_personal: {necessity: needed, reason_en: "Your message is the point of the form.", reason_hi: "आपका संदेश ही इस फ़ॉर्म का उद्देश्य है।"}
+      institution_name:
+        necessity: conditional
+        question_en: "Do you need to know which organisation the person is from?"
+        question_hi: "क्या आपको जानना है कि व्यक्ति किस संगठन से है?"
+        if_no: {action: make_optional, reason_en: "Make it optional.", reason_hi: "इसे वैकल्पिक बनाएँ।"}
+      date_of_birth: {necessity: excessive, action: remove, reason_en: "A date of birth is not needed to answer a message.", reason_hi: "संदेश का उत्तर देने के लिए जन्म तिथि आवश्यक नहीं है।"}
+      postal_address: {necessity: excessive, action: remove, reason_en: "An address is not needed to answer a message.", reason_hi: "संदेश का उत्तर देने के लिए पता आवश्यक नहीं है।"}
+      gender: {necessity: excessive, action: remove, reason_en: "Gender is not needed to answer a message.", reason_hi: "संदेश का उत्तर देने के लिए लिंग आवश्यक नहीं है।"}
+      photo: {necessity: excessive, action: remove, reason_en: "A photo is not needed.", reason_hi: "फ़ोटो आवश्यक नहीं है।"}
+      aadhaar_number: *aadhaar_remove
+      religion_or_caste: *religion_remove
+      health_information: *health_remove
+      bank_or_upi_details: *bank_remove
+
+  other:
+    label_en: Other purpose
+    label_hi: अन्य उद्देश्य
+    enables_en: the purpose described in this notice
+    enables_hi: इस सूचना में बताया गया उद्देश्य
+    matrix: {}
