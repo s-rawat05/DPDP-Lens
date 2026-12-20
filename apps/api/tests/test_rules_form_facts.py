@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from app.rules.expr import UNKNOWN
 from app.rules.form_facts import compute_form_facts, field_purpose_stated
 from app.schemas.classify import FieldLabel, Signal
@@ -66,8 +68,9 @@ def test_guardian_consent() -> None:
             is_consent_control=True)
     assert facts(yes)["has_guardian_consent"] is True
     assert facts(F("g", "अभिभावक की सहमति", input_type="checkbox"))["has_guardian_consent"] is True
+    # Help text that promises to ask a parent is not the parent's consent (no control to give it with).
     assert facts(F("g", "Parent's email", "parent_guardian_details",
-                   help_text="We will ask your parent for consent"))["has_guardian_consent"] is True
+                   help_text="We will ask your parent for consent"))["has_guardian_consent"] is False
     assert facts(F("g", "Father's name", "parent_guardian_details"))["has_guardian_consent"] is False
     assert facts(F("c", "I agree to the terms", is_consent_control=True))["has_guardian_consent"] is False
 
@@ -120,3 +123,122 @@ def test_field_purpose_stated() -> None:
     assert _stated(F("p", "Phone number", "phone")) is False
     assert _stated(F("a", "Aadhaar number", "aadhaar_number", help_text="12-digit number")) is False
     assert _stated(F("e", "Email", "email", help_text="Your entry pass will be emailed here.")) is True
+
+
+# ---- Guardian consent needs a control, not an explanation ---------------------------------------
+
+def _guardian(*fields: tuple[FormField, FieldLabel], description: str = "") -> bool:
+    return bool(facts(*fields, description=description)["has_guardian_consent"])
+
+
+GUARDIAN_NAME = F("pg", "Parent or guardian name (for under-18 applicants)", "parent_guardian_details",
+                  help_text="A parent or guardian has to agree before a minor can take part.")
+
+
+def test_guardian_consent_not_from_help_or_description_text() -> None:
+    assert _guardian(GUARDIAN_NAME) is False
+    assert _guardian(NAME, description="Parental consent is required; a guardian must agree for under-18s.") is False
+    assert _guardian(F("pg", "अभिभावक का नाम", "parent_guardian_details",
+                       help_text="18 वर्ष से कम आयु के प्रतिभागियों के लिए अभिभावक की सहमति आवश्यक है")) is False
+    # a parent detail plus a consent tick box that is not the parent's
+    assert _guardian(GUARDIAN_NAME, F("c", "I agree to the event rules", input_type="checkbox",
+                                      is_consent_control=True)) is False
+
+
+def test_guardian_consent_control() -> None:
+    tick = F("c", "I, the parent/guardian, agree that my child may join the trip", input_type="checkbox",
+             is_consent_control=True, options=["I agree"])
+    assert _guardian(GUARDIAN_NAME, tick) is True
+    assert _guardian(F("c", "Parental consent", input_type="checkbox", options=["Given"])) is True
+    assert _guardian(F("c", "Does your parent or guardian consent to you joining?", input_type="choice",
+                       options=["Yes", "No"])) is True
+    assert _guardian(F("c", "I consent to my ward's admission application being processed", input_type="checkbox",
+                       is_consent_control=True)) is True
+    assert _guardian(F("c", "मैं अपने बच्चे की भागीदारी के लिए अभिभावक के रूप में सहमति देता/देती हूँ",
+                       input_type="checkbox")) is True
+    assert _guardian(F("c", "मैं अनुमति देता हूँ कि मेरे बच्चे की फ़ोटो ली जाए", input_type="checkbox")) is True
+    sign = F("s", "Signature of parent/guardian (I give my consent)", "signature", input_type="other")
+    assert _guardian(sign) is True
+
+
+def test_guardian_words_in_other_senses_are_not_guardian_consent() -> None:
+    assert _guardian(F("c", "I agree to share my details with the parent company", input_type="checkbox",
+                       is_consent_control=True)) is False
+    assert _guardian(F("s", "Parent's signature", "signature", input_type="other")) is False
+    assert _guardian(F("t", "Parent consent (write yes or no)", "other_personal")) is False  # not a control
+
+
+# ---- Field purpose in plain words (EN + HI) ----------------------------------------------------
+
+@pytest.mark.parametrize(("label", "help_text"), [
+    ("Upload your CV", "Used only to assess your application."),
+    ("Upload your portfolio", "Used solely for judging your entry."),
+    ("Phone", "We will call you only if the schedule changes."),
+    ("Mobile", "We'll only text you if your slot moves."),
+    ("Phone", "If you prefer a call back."),
+    ("WhatsApp number", "If you would like a reminder on the day."),
+    ("Your email (optional, only if you want a reply)", ""),
+    ("Alternate email", "Only when you ask us to copy someone in."),
+    ("LinkedIn or GitHub profile", "We look at your projects when shortlisting."),
+    ("Portfolio link", "Our panel checks it when reviewing applications."),
+    ("Phone", "So that our volunteers can reach you at the venue."),
+    ("Student ID", "To verify that you are enrolled."),
+    ("Instagram handle", "To shortlist creators for the campaign."),
+    ("मोबाइल नंबर (व्हाट्सएप)", "क्लब के व्हाट्सएप ग्रुप में जोड़ने के लिए"),
+    ("फ़ोन नंबर", "आपको टीम की सूचना देने के लिए"),
+    ("ईमेल", "प्रमाणपत्र भेजने के लिए उपयोग किया जाएगा"),
+    ("लेनदेन आईडी", "भुगतान की पुष्टि के लिए"),
+    ("फ़ोन नंबर", "हम आपको केवल तभी कॉल करेंगे जब कार्यक्रम बदलेगा"),
+    ("ईमेल (वैकल्पिक)", "यदि आप जवाब चाहते हैं"),
+])
+def test_field_purpose_plain_wording(label: str, help_text: str) -> None:
+    assert _stated(F("x", label, "phone", help_text=help_text)) is True
+
+
+@pytest.mark.parametrize(("label", "help_text"), [
+    ("Hostel room number", "Fill only if applicable."),
+    ("Phone (if you want)", ""),
+    ("Alternate phone", "Optional"),
+    ("Anything else to add?", ""),
+    ("मोबाइल नंबर (यदि आप चाहें)", ""),
+    ("अभिभावक का नाम", "केवल 18 वर्ष से कम आयु के प्रतिभागियों के लिए"),
+    ("छात्रावास कक्ष संख्या", "केवल तभी भरें जब आप छात्रावास में रहते हैं"),
+])
+def test_conditions_and_optional_markers_are_not_purposes(label: str, help_text: str) -> None:
+    assert _stated(F("x", label, "phone", help_text=help_text)) is False
+
+
+def test_field_purpose_from_form_text_stays_anchored_to_the_field() -> None:
+    desc = "We will call you only if the venue changes. Questions? Write to fest@example.org"
+    assert _stated(F("p", "Phone number", "phone"), desc) is True
+    assert _stated(F("e", "Email", "email"), desc) is False  # the sentence is about calls, not email
+    hi = "कार्यक्रम बदलने पर हम आपको केवल तभी कॉल करेंगे। फ़ोन नंबर ग्रुप में जोड़ने के लिए लिया जाता है।"
+    assert _stated(F("p", "फ़ोन नंबर", "phone"), hi) is True
+    assert _stated(F("r", "रोल नंबर", "roll_or_enrolment_no"), hi) is False
+    # "कॉलेज" (college) is not "कॉल" (call): a college sentence says nothing about the phone number
+    assert _stated(F("p", "फ़ोन नंबर", "phone"), "कॉलेज का नाम प्रमाणपत्र छापने के लिए लिया जाता है।") is False
+
+
+# ---- Tracking: personalised offers / recommendations ----------------------------------------------
+
+@pytest.mark.parametrize("label", [
+    "Send the student personalised offers based on their test performance",
+    "Show my child personalized batch recommendations based on their quiz activity",
+    "Get course suggestions according to your practice-test scores",
+    "Would you like us to send you offers and discounts?",
+    "Send my ward promotions about new batches",
+    "प्रदर्शन के आधार पर पाठ्यक्रम ऑफ़र भेजें",
+    "हमें आपको ऑफ़र भेजने दें",
+])
+def test_tracking_optin_personalised_offers(label: str) -> None:
+    assert facts(F("t", label, input_type="checkbox", is_consent_control=True))["has_tracking_optin"] is True
+
+
+@pytest.mark.parametrize("label", [
+    "Which of our course offers interest you?",
+    "Selection is based on your performance in round 1",
+    "चयन प्रदर्शन के आधार पर होगा",
+    "Personalised message for the birthday card",
+])
+def test_not_tracking_optin(label: str) -> None:
+    assert facts(F("t", label))["has_tracking_optin"] is False

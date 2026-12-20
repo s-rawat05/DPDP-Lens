@@ -152,6 +152,25 @@ make eval       # evaluation report -> eval/reports/latest.md
   `cd apps/api && .venv/bin/python -m app.ask.ingest`. It is deterministic, and a test checks that every
   clause appears word for word in its PDF.
 
+## Evaluation (sample set only)
+
+`make eval` runs the harness in `eval/` and writes `eval/reports/latest.md`. The current set is
+**12 synthetic sample forms**, not real ones. Here are the latest results for the offline pipeline (keyword
+classifier + rule engine):
+
+| Measure | Result |
+|---|---|
+| Issue precision / recall / F1, at the (row, rule) level | 96.7% / 98.3% / 97.5% (118 correct, 4 spurious, 2 missed) |
+| Field-label accuracy | 102 / 106 (96.2%) |
+| Rule 3 coverage of the generated notices | all 7 items on all 12 forms |
+| Time per form (classify + check) | a few milliseconds; manual review: not measured |
+
+**Read these numbers with care:**
+- The forms and their "gold" labels were written by one AI agent from the spec, not by two human labellers.
+- The detectors were improved after seeing this set's failures, so the numbers are optimistic.
+- The real test is the 30 public forms, hand-labelled by two team members, described in `eval/PROTOCOL.md`.
+  `eval/agreement.py` computes inter-labeller agreement and writes the disagreement log.
+
 ## Legal sources
 
 | Instrument | File | Source |

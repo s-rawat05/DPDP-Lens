@@ -86,8 +86,8 @@ types:
     personal: true
     high_risk: true
     priority: 81
-    keywords_en: ["religion", "caste", "category (sc", "sc/st", "obc", "community", "sub-caste", "tribe"]
-    keywords_hi: ["धर्म", "जाति", "वर्ग", "समुदाय"]
+    keywords_en: ["religion", "caste", "category (sc", "sc/st", "obc", "community", "sub-caste", "tribe", "social category", "reservation category", "reserved category"]
+    keywords_hi: ["धर्म", "जाति", "वर्ग", "समुदाय", "सामाजिक वर्ग", "सामाजिक श्रेणी", "आरक्षण श्रेणी", "आरक्षित वर्ग", "आरक्षण वर्ग"]
   biometric:
     label_en: Biometric data
     label_hi: बायोमेट्रिक डेटा
@@ -110,8 +110,8 @@ types:
     personal: true
     high_risk: false
     priority: 69
-    keywords_en: ["photo", "photograph", "selfie", "picture", "passport size", "headshot", "image of you"]
-    keywords_hi: ["फोटो", "फ़ोटो", "तस्वीर", "चित्र"]
+    keywords_en: ["photo", "photograph", "selfie", "picture", "passport size", "passport photo", "passport photograph", "passport style", "headshot", "image of you"]
+    keywords_hi: ["फोटो", "फ़ोटो", "तस्वीर", "चित्र", "पासपोर्ट साइज", "पासपोर्ट साईज", "पासपोर्ट आकार", "पासपोर्ट फोटो", "पासपोर्ट फ़ोटो"]
   precise_location:
     label_en: Precise location
     label_hi: सटीक स्थान
@@ -167,7 +167,7 @@ types:
     high_risk: false
     priority: 62
     keywords_en: ["age", "how old", "18 or older", "above 18", "under 18", "age group", "age band"]
-    keywords_hi: ["आयु", "उम्र", "18 वर्ष"]
+    keywords_hi: ["आयु", "उम्र", "18 वर्ष", "आयु वर्ग", "आयु समूह", "आयु श्रेणी", "उम्र वर्ग", "उम्र समूह"]
   gender:
     label_en: Gender
     label_hi: लिंग

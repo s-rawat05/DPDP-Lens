@@ -1,7 +1,9 @@
 """Deterministic EN + HI keyword classifier (works offline, also the fallback when the LLM fails).
 
-Matching: keywords from rules/taxonomy.yaml on the field label (help text only if the label gives
-nothing), whole words only. When several types match, a match inside a longer match is dropped
+Matching: keywords from rules/taxonomy.yaml on the field label (then the answer options, then the
+help text, if the label gives nothing), whole words only; a space or hyphen in a keyword matches
+either. Answer options can also override a weaker label match ("Category" + General/OBC/SC/ST is
+religion_or_caste). When several types match, a match inside a longer match is dropped
 ("school name" beats "name"), then the highest taxonomy priority wins ("father's name" beats
 "name"). An email/phone input type beats generic words but not specific contexts like "parent's".
 """
@@ -119,7 +121,9 @@ def _norm(text: str) -> str:
 
 def _keyword_pattern(keyword: str) -> re.Pattern[str]:
     kw = _norm(keyword)
-    body = r"\s+".join(re.escape(part).replace("'", "'?") for part in kw.split())
+    # A space or hyphen inside a keyword matches either: "passport size" also finds "passport-size".
+    parts = [p for p in re.split(r"[\s\-–]+", kw) if p]
+    body = r"(?:\s*[-–]\s*|\s+)".join(re.escape(part).replace("'", "'?") for part in parts)
     if kw and kw[-1].isascii() and kw[-1].isalpha():  # plurals and simple inflections
         body += r"[a-z]{0,3}" if len(kw) >= 6 else r"(?:s|es)?"
     return re.compile(rf"(?<!{_WORD}){body}(?!{_WORD})")
@@ -165,6 +169,98 @@ def _reason(text: str) -> str:
     return " ".join(text.split()[:20])
 
 
+# ---- Answer options -------------------------------------------------------------------------
+# Some questions give themselves away only through their options: "Category" with General / OBC /
+# SC / ST is a caste question, "Group" with A+ / B- / O+ is a blood group. An option counts when it
+# IS one of these values (after removing brackets and splitting "SC/ST"), so "St. Xavier's" or the
+# surname in "Rahul Jain" never count. "strong" values are unambiguous; "weak" ones (General,
+# Unreserved, Atheist) only add to a strong one. Multi-word "phrases" count anywhere inside an option.
+
+
+@dataclass(frozen=True)
+class _OptionSignature:
+    data_type: DataType
+    what: str  # used in the reason shown to the user
+    strong: frozenset[str]
+    weak: frozenset[str] = frozenset()
+    phrases: tuple[str, ...] = ()
+    pattern: re.Pattern[str] | None = None  # alternative to `strong` for value shapes (A+, O-)
+    require_all: bool = False  # every option must match (blood groups vs exam grades "A+, A, B")
+
+
+_OPTION_SIGNATURES: tuple[_OptionSignature, ...] = (
+    _OptionSignature(
+        data_type=DataType.religion_or_caste, what="reservation categories or religions",
+        strong=frozenset({
+            # reservation categories
+            "obc", "sc", "st", "ews", "sebc", "sbc", "mbc", "vjnt", "nt", "dnt", "obc ncl", "obc cl",
+            "ओबीसी", "एससी", "एसटी", "ईडब्ल्यूएस",
+            # religions
+            "hindu", "hinduism", "muslim", "islam", "christian", "christianity", "sikh", "sikhism",
+            "buddhist", "buddhism", "jain", "jainism", "parsi", "zoroastrian", "jewish", "judaism",
+            "हिंदू", "हिन्दू", "मुस्लिम", "मुसलमान", "इस्लाम", "ईसाई", "सिख", "बौद्ध", "जैन", "पारसी", "यहूदी",
+        }),
+        weak=frozenset({"general", "gen", "unreserved", "ur", "open", "atheist", "agnostic",
+                        "सामान्य", "अनारक्षित"}),
+        phrases=("scheduled caste", "scheduled tribe", "backward class", "economically weaker",
+                 "denotified", "nomadic tribe", "अनुसूचित जाति", "अनुसूचित जनजाति", "पिछड़ा वर्ग",
+                 "आर्थिक रूप से कमजोर", "आर्थिक रूप से कमज़ोर"),
+    ),
+    _OptionSignature(
+        data_type=DataType.health_information, what="blood groups", strong=frozenset(),
+        pattern=re.compile(r"(?:a|b|ab|o)\s*(?:[+-]|\+ve|-ve|positive|negative|pos|neg)"), require_all=True,
+    ),
+)
+# Options that say nothing about the question ("Other", "Prefer not to say").
+_NEUTRAL_OPTIONS = frozenset({
+    "other", "others", "other please specify", "please specify", "prefer not to say", "prefer not to answer",
+    "rather not say", "none", "n/a", "na", "not applicable", "अन्य", "कोई नहीं", "बताना नहीं चाहते",
+})
+_OPTION_PARTS = re.compile(r"\s*[/,&;|]\s*|\s+(?:or|and|या|और|-|–)\s+")
+
+
+def _option_core(option: str) -> str:
+    text = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", _norm(option))
+    return " ".join(text.split()).strip(" .,:;*")
+
+
+def _option_values(option: str) -> list[str]:
+    """'SC/ST' -> ['sc', 'st']; 'OBC-NCL' -> ['obc ncl', 'obc', 'ncl']; 'General (UR)' -> ['general']."""
+    core = _option_core(option)
+    values = [core, core.replace("-", " ")]
+    for part in _OPTION_PARTS.split(core):
+        part = part.strip(" .,:;*")
+        values += [part, *part.split("-")] if part else []
+    return [" ".join(v.split()) for v in dict.fromkeys(values) if v.strip()]
+
+
+def _option_match(f: FormField, by_type: dict[DataType, _Spec]) -> tuple[_Spec, str] | None:
+    """(spec, reason) when the answer options alone show what the question asks."""
+    options = [o for o in f.options if _option_core(o) and _option_core(o) not in _NEUTRAL_OPTIONS]
+    if len(options) < 2:
+        return None
+    for sig in _OPTION_SIGNATURES:
+        strong: list[str] = []
+        weak: list[str] = []
+        for option in options:
+            values = _option_values(option)
+            core = _option_core(option)
+            if any(v in sig.strong for v in values) or any(p in core for p in sig.phrases) or (
+                    sig.pattern is not None and sig.pattern.fullmatch(core)):
+                strong.append(option.strip())
+            elif any(v in sig.weak for v in values):
+                weak.append(option.strip())
+        hits = len(strong) + len(weak)
+        enough = hits == len(options) if sig.require_all else hits * 2 >= len(options)
+        if strong and hits >= 2 and enough:
+            spec = by_type.get(sig.data_type)
+            if spec is None:
+                continue
+            shown = ", ".join(f'"{o}"' for o in (strong + weak)[:2])
+            return spec, f"Answer options such as {shown} are {sig.what}."
+    return None
+
+
 def _label(f: FormField, spec: _Spec, confidence: float, reason: str) -> FieldLabel:
     return FieldLabel(
         field_id=f.field_id, data_type=spec.data_type, is_personal_data=spec.personal,
@@ -191,9 +287,12 @@ def classify_field(field: FormField, taxonomy: Any) -> FieldLabel:
         spec = by_type.get(DataType.non_personal) or _Spec(DataType.non_personal, False, 0, frozenset(), ())
         return _label(field, spec, 0.9, "Consent checkbox, not a question about the person.")
     hint = next((s for s in specs if field.input_type.value in s.hints), None)
+    by_options = _option_match(field, by_type)
     label_matches = _matches(field.label, specs)
     if label_matches:
         best = max(label_matches, key=lambda m: (m.spec.priority, m.end - m.start))
+        if by_options and by_options[0].priority > best.spec.priority:  # "Class category" + OBC/SC/ST
+            return _label(field, by_options[0], 0.85, by_options[1])
         if hint and best.spec is not hint and best.spec.priority < _CONTEXT_PRIORITY:
             return _label(field, hint, 0.8, f"The answer box is an {field.input_type.value} input.")
         rivals = {m.spec.data_type for m in label_matches} - {best.spec.data_type}
@@ -206,6 +305,8 @@ def classify_field(field: FormField, taxonomy: Any) -> FieldLabel:
         else:
             why = f'Label mentions "{best.keyword}".'
         return _label(field, best.spec, confidence, why)
+    if by_options:  # the options say more than the help text ("Category" + General/OBC/SC/ST)
+        return _label(field, by_options[0], 0.8, by_options[1])
     help_matches = _matches(field.help_text, specs) if field.help_text else []
     if help_matches:
         best = max(help_matches, key=lambda m: (m.spec.priority, m.end - m.start))
