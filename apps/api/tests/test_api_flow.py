@@ -152,7 +152,8 @@ def test_public_actions_ledger_close_and_purge(owner, golden_flow, client_factor
     assert before + timedelta(days=90) <= due <= datetime.now(UTC) + timedelta(days=90)
     assert calls and calls[0][0] == "http://n8n.test/webhook/request-created"
     payload = calls[0][1]
-    assert set(payload) == {"request_id", "reference", "type", "due_at", "org_contact_email", "requester_email"}
+    assert set(payload) == {"request_id", "reference", "type", "due_at", "org_contact_email", "requester_email",
+                            "org_name", "org_contact_name", "form_title", "received_at", "notice_url"}
     assert payload["org_contact_email"] == "fest-desk@example.org" and payload["type"] == "erasure"
 
     monkeypatch.setattr(get_settings(), "n8n_webhook_base", "")

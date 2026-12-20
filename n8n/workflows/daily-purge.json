@@ -1,0 +1,121 @@
+{
+  "id": "dpdpPurge0000001",
+  "name": "DPDP Lens - daily contact purge",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "3c159456-6286-5fbc-8f8d-95fd7e3006b2",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ],
+      "parameters": {
+        "content": "## DPDP Lens: daily purge\nEvery day at 02:30 (Asia/Kolkata) the API deletes requester contact details whose purge date (closure + PURGE_AFTER_DAYS) has passed.",
+        "width": 520,
+        "height": 220
+      }
+    },
+    {
+      "id": "5b936ab5-929c-52ef-abd9-a91d52704b37",
+      "name": "Every day at 02:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 2 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "225c1585-87ca-5b1c-885e-74d5a9381677",
+      "name": "POST /api/maintenance/purge",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8080/api/maintenance/purge",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dpdpInternalTok1",
+          "name": "DPDP Lens internal API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "a1de3089-ed69-5d67-b9ff-4d9fe6087308",
+      "name": "Run now (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Every day at 02:30": {
+      "main": [
+        [
+          {
+            "node": "POST /api/maintenance/purge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now (manual)": {
+      "main": [
+        [
+          {
+            "node": "POST /api/maintenance/purge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "dpdpLens": "/api/maintenance/purge"
+  },
+  "versionId": "26168752-00e5-50cf-9ab8-9e2029ef999f"
+}

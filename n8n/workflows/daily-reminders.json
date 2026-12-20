@@ -1,0 +1,121 @@
+{
+  "id": "dpdpReminders001",
+  "name": "DPDP Lens - daily deadline reminders",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "3c159456-6286-5fbc-8f8d-95fd7e3006b2",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ],
+      "parameters": {
+        "content": "## DPDP Lens: daily reminders\nEvery day at 08:00 (Asia/Kolkata) the API emails T-7, T-1 and overdue reminders for open rights requests.\n\nAuth: header `X-Internal-Token` (credential *DPDP Lens internal API token*).",
+        "width": 520,
+        "height": 220
+      }
+    },
+    {
+      "id": "4c8a4bd8-98b8-5d7c-a6ae-2dd0d99f4bbe",
+      "name": "Every day at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "09fa3d32-00b0-5a0f-9b4c-98241a86e520",
+      "name": "POST /api/reminders/run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8080/api/reminders/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dpdpInternalTok1",
+          "name": "DPDP Lens internal API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "5499102c-6ba3-5bd8-8e87-57bcd0e75cff",
+      "name": "Run now (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Every day at 08:00": {
+      "main": [
+        [
+          {
+            "node": "POST /api/reminders/run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now (manual)": {
+      "main": [
+        [
+          {
+            "node": "POST /api/reminders/run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "dpdpLens": "/api/reminders/run"
+  },
+  "versionId": "1b49bab7-ee33-526d-8ba0-4988477939f4"
+}

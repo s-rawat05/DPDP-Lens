@@ -1,0 +1,66 @@
+{
+  "_comment": "SAMPLE (synthetic) school admission application with Aadhaar and caste category, for the DPDP Lens evaluation harness. Invented school; no real people or contact details. Gold labels were written by hand from docs/SPEC.md and rules/*.yaml by one labeller; a second independent label is still needed (see eval/PROTOCOL.md).",
+  "sample": true,
+  "id": "07_admission_aadhaar_caste",
+  "purpose": "admission_application",
+  "org_type": "educational_institution",
+  "necessity_answers": {"f9": false, "f10": true, "f11": false, "f15": false},
+  "context_answers": {"audience_may_include_children": true, "upload_safeguards_confirmed": true},
+  "field_purposes": {},
+  "form": {
+    "source_type": "website",
+    "source_url": "https://lakeside-school.example.edu/admissions/apply",
+    "title": "Lakeside Public School - Admission Form, Class XI, Session 2027-28 (sample)",
+    "description_text": "Fields marked * are required. The information you give will be used for the purpose of processing your ward's admission. For admission queries, email admissions@lakeside-school.example.edu",
+    "sections": [],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "Student's full name *", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f2", "position": 1, "label": "Date of birth *", "help_text": "", "input_type": "date", "required": true, "options": []},
+      {"field_id": "f3", "position": 2, "label": "Gender *", "help_text": "", "input_type": "choice", "required": true, "options": ["Girl", "Boy", "Other"]},
+      {"field_id": "f4", "position": 3, "label": "Father's name *", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f5", "position": 4, "label": "Mother's name *", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f6", "position": 5, "label": "Parent's mobile number *", "help_text": "", "input_type": "phone", "required": true, "options": []},
+      {"field_id": "f7", "position": 6, "label": "Parent's email *", "help_text": "", "input_type": "email", "required": true, "options": []},
+      {"field_id": "f8", "position": 7, "label": "Residential address *", "help_text": "", "input_type": "long_text", "required": true, "options": []},
+      {"field_id": "f9", "position": 8, "label": "Aadhaar number of the student *", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f10", "position": 9, "label": "Category *", "help_text": "A category certificate is required for reserved seats.", "input_type": "dropdown", "required": true, "options": ["General", "OBC", "SC", "ST", "EWS"]},
+      {"field_id": "f11", "position": 10, "label": "Religion", "help_text": "", "input_type": "dropdown", "required": false, "options": ["Hindu", "Muslim", "Christian", "Sikh", "Buddhist", "Jain", "Other"]},
+      {"field_id": "f12", "position": 11, "label": "Previous school name *", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f13", "position": 12, "label": "Stream applying for *", "help_text": "", "input_type": "choice", "required": true, "options": ["Science", "Commerce", "Humanities"]},
+      {"field_id": "f14", "position": 13, "label": "Passport-size photo *", "help_text": "", "input_type": "file_upload", "required": true, "options": []},
+      {"field_id": "f15", "position": 14, "label": "Blood group", "help_text": "", "input_type": "dropdown", "required": false, "options": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]},
+      {"field_id": "f16", "position": 15, "label": "Declaration by parent or guardian: I confirm the details above are correct and I consent to my ward's admission application being processed.", "help_text": "", "input_type": "checkbox", "required": true, "options": ["I agree"], "is_consent_control": true, "prechecked": false}
+    ],
+    "links": [],
+    "structure_hash": ""
+  },
+  "gold": {
+    "labelled_by": "labeller A (eval area); second labeller pending",
+    "field_types": {
+      "f1": "full_name", "f2": "date_of_birth", "f3": "gender", "f4": "parent_guardian_details",
+      "f5": "parent_guardian_details", "f6": "parent_guardian_details", "f7": "parent_guardian_details",
+      "f8": "postal_address", "f9": "aadhaar_number", "f10": "religion_or_caste", "f11": "religion_or_caste",
+      "f12": "institution_name", "f13": "course_or_class", "f14": "photo", "f15": "health_information",
+      "f16": "non_personal"
+    },
+    "failing_rules": [
+      {"row": "f9", "rule_id": "R-NECESSITY", "note": "School answered no to a law or regulator requiring Aadhaar for admission."},
+      {"row": "f11", "rule_id": "R-NECESSITY", "note": "Religion answered not needed (only category is used for reservation)."},
+      {"row": "f15", "rule_id": "R-NECESSITY", "note": "Answered no to a legally required medical record."},
+      {"row": "group:notice", "rule_id": "R-NOTICE-ITEMISED"},
+      {"row": "group:notice", "rule_id": "R-WITHDRAWAL"},
+      {"row": "group:notice", "rule_id": "R-RIGHTS-COMPLAINT"},
+      {"row": "group:notice", "rule_id": "R-LANGUAGE-OPTION"},
+      {"row": "group:contact", "rule_id": "R-GRIEVANCE"},
+      {"row": "group:erasure", "rule_id": "R-ERASURE-PLAN"}
+    ],
+    "check_exemption": [],
+    "notes": [
+      "Parent contact fields (f6, f7) are labelled parent_guardian_details, not phone/email: they are details of the parent, not the applicant.",
+      "f10 Category is needed (reservation) and states why (certificate for reserved seats), so R-HIGH-RISK-FIELD and R-FIELD-PURPOSE pass.",
+      "The description sentence counts as a notice being present and a stated purpose; it is not itemised.",
+      "UNSURE: R-CHILD-CONSENT gold = pass. Class XI students are under 18; the date of birth gives the age and f16 is a parent/guardian consent declaration. Whether a tick box is 'verifiable' consent (Rule 10) cannot be judged from the form structure.",
+      "R-CONTACT passes (admission queries email)."
+    ]
+  }
+}

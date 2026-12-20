@@ -1,0 +1,60 @@
+{
+  "_comment": "SAMPLE (synthetic) coaching-centre enquiry form for the DPDP Lens evaluation harness. Invented organisation; no real people or contact details. Gold labels were written by hand from docs/SPEC.md and rules/*.yaml by one labeller; a second independent label is still needed (see eval/PROTOCOL.md).",
+  "sample": true,
+  "id": "01_coaching_enquiry",
+  "purpose": "coaching_enquiry",
+  "org_type": "coaching_centre",
+  "necessity_answers": {"f3": true, "f6": false},
+  "context_answers": {"audience_may_include_children": true},
+  "field_purposes": {},
+  "form": {
+    "source_type": "google_form",
+    "source_url": null,
+    "title": "Bright Path Coaching Classes - Batch Enquiry (sample)",
+    "description_text": "Interested in our JEE and NEET foundation batches for classes 9 to 12? Leave your details below.",
+    "sections": [],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "Student's name", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f2", "position": 1, "label": "Class", "help_text": "", "input_type": "dropdown", "required": true, "options": ["Class 9", "Class 10", "Class 11", "Class 12", "Dropper"]},
+      {"field_id": "f3", "position": 2, "label": "Parent's mobile number", "help_text": "", "input_type": "phone", "required": true, "options": []},
+      {"field_id": "f4", "position": 3, "label": "Student's email", "help_text": "", "input_type": "email", "required": false, "options": []},
+      {"field_id": "f5", "position": 4, "label": "Date of birth", "help_text": "", "input_type": "date", "required": true, "options": []},
+      {"field_id": "f6", "position": 5, "label": "School name", "help_text": "", "input_type": "short_text", "required": false, "options": []},
+      {"field_id": "f7", "position": 6, "label": "Gender", "help_text": "", "input_type": "choice", "required": true, "options": ["Female", "Male", "Other", "Prefer not to say"]},
+      {"field_id": "f8", "position": 7, "label": "Which batch timing suits you?", "help_text": "", "input_type": "choice", "required": false, "options": ["Morning", "Evening", "Weekend"]},
+      {"field_id": "f9", "position": 8, "label": "Send the student personalised course offers based on their mock-test performance", "help_text": "", "input_type": "checkbox", "required": false, "options": ["Yes"], "is_consent_control": true, "prechecked": true}
+    ],
+    "links": [],
+    "structure_hash": ""
+  },
+  "gold": {
+    "labelled_by": "labeller A (eval area); second labeller pending",
+    "field_types": {
+      "f1": "full_name", "f2": "course_or_class", "f3": "parent_guardian_details", "f4": "email",
+      "f5": "date_of_birth", "f6": "institution_name", "f7": "gender", "f8": "non_personal", "f9": "non_personal"
+    },
+    "failing_rules": [
+      {"row": "f3", "rule_id": "R-FIELD-PURPOSE", "note": "Conditional item answered yes; nothing on the form says why the parent's number is collected."},
+      {"row": "f5", "rule_id": "R-NECESSITY", "note": "Full date of birth is excessive for an enquiry (matrix: replace with an 18-or-older question)."},
+      {"row": "f6", "rule_id": "R-NECESSITY", "note": "Organisation answered no to needing the school name."},
+      {"row": "f7", "rule_id": "R-NECESSITY", "note": "Gender is excessive for a coaching enquiry in purposes.yaml."},
+      {"row": "group:notice", "rule_id": "R-NOTICE-PRESENT"},
+      {"row": "group:notice", "rule_id": "R-NOTICE-ITEMISED"},
+      {"row": "group:notice", "rule_id": "R-NOTICE-PURPOSE"},
+      {"row": "group:notice", "rule_id": "R-WITHDRAWAL"},
+      {"row": "group:notice", "rule_id": "R-RIGHTS-COMPLAINT"},
+      {"row": "group:notice", "rule_id": "R-LANGUAGE-OPTION"},
+      {"row": "group:contact", "rule_id": "R-CONTACT"},
+      {"row": "group:contact", "rule_id": "R-GRIEVANCE"},
+      {"row": "group:erasure", "rule_id": "R-ERASURE-PLAN"},
+      {"row": "group:consent", "rule_id": "R-CONSENT-AFFIRMATIVE", "note": "The offers box is pre-ticked."},
+      {"row": "group:children", "rule_id": "R-CHILD-CONSENT", "note": "Classes 9 to 12 are mostly under 18; no age question and no guardian consent (a date of birth alone is not consent)."},
+      {"row": "group:children", "rule_id": "R-CHILD-TRACKING", "note": "Personalised offers from test performance are targeted advertising directed at children."}
+    ],
+    "check_exemption": [],
+    "notes": [
+      "Consent checkboxes are labelled non_personal by convention (they are consent controls, not questions about the person).",
+      "UNSURE: R-CHILD-TRACKING. rules/exemptions.yaml lists EX-4S-A3 (educational institutions) for coaching centres, which would turn a failure into 'Check exemption'. Gold says fail: the Fourth Schedule Part A item 3 condition (legal/rules.txt) is limited to tracking and behavioural monitoring for educational activities or safety, and the exemption note itself says it does not cover targeted advertising. Whether a coaching centre is an 'educational institution' is also open."
+    ]
+  }
+}

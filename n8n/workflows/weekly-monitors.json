@@ -1,0 +1,121 @@
+{
+  "id": "dpdpMonitors0001",
+  "name": "DPDP Lens - weekly form re-scan",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "3c159456-6286-5fbc-8f8d-95fd7e3006b2",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ],
+      "parameters": {
+        "content": "## DPDP Lens: weekly monitors\nEvery Monday at 09:00 (Asia/Kolkata) the API re-scans monitored forms and emails \"Your form changed. New score: X\" when a form changed.",
+        "width": 520,
+        "height": 220
+      }
+    },
+    {
+      "id": "9603d2d0-c38d-585e-946e-915a9adcf07d",
+      "name": "Every Monday at 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "be73cd70-3559-5cdd-b070-435976a2819a",
+      "name": "POST /api/monitors/run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8080/api/monitors/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dpdpInternalTok1",
+          "name": "DPDP Lens internal API token"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "86abba45-baa6-5757-bcaf-52c0fcce79f1",
+      "name": "Run now (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Every Monday at 09:00": {
+      "main": [
+        [
+          {
+            "node": "POST /api/monitors/run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now (manual)": {
+      "main": [
+        [
+          {
+            "node": "POST /api/monitors/run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "dpdpLens": "/api/monitors/run"
+  },
+  "versionId": "5e71b40a-8d9f-5887-846f-167f0b969e8b"
+}

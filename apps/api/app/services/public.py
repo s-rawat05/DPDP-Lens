@@ -101,7 +101,10 @@ def make_request(session: Session, org: Organisation, notice: Notice, *, req_typ
     if n8n_enabled():
         payload = {"request_id": str(req.id), "reference": req.reference, "type": req.type,
                    "due_at": req.due_at.isoformat(), "org_contact_email": org_addr,
-                   "requester_email": contact if looks_like_email(contact) else ""}
+                   "requester_email": contact if looks_like_email(contact) else "",
+                   "org_name": org.name, "org_contact_name": org.contact_name or "",
+                   "form_title": notice.form_title, "received_at": req.received_at.isoformat(),
+                   "notice_url": notice_url(org, notice.id)}
         if notify_n8n("request-created", payload):
             via = "n8n"  # the n8n workflow sends both emails; we only record them
     for to, subject, body in emails:

@@ -1,0 +1,50 @@
+{
+  "_comment": "SAMPLE (synthetic) workshop feedback survey (mostly non-personal), for the DPDP Lens evaluation harness. Invented society; no real people or contact details. Gold labels were written by hand from docs/SPEC.md and rules/*.yaml by one labeller; a second independent label is still needed (see eval/PROTOCOL.md).",
+  "sample": true,
+  "id": "08_feedback_survey",
+  "purpose": "feedback_survey",
+  "org_type": "student_club",
+  "necessity_answers": {"f6": true},
+  "context_answers": {"audience_may_include_children": false},
+  "field_purposes": {},
+  "form": {
+    "source_type": "google_form",
+    "source_url": null,
+    "title": "Intro to Python Workshop - Feedback (Hillview College Science Society, sample)",
+    "description_text": "Tell us how the workshop went. Responses are anonymous unless you choose to leave your email.",
+    "sections": [],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "How would you rate the workshop overall?", "help_text": "", "input_type": "scale", "required": true, "options": ["1", "2", "3", "4", "5"]},
+      {"field_id": "f2", "position": 1, "label": "Was the pace right?", "help_text": "", "input_type": "choice", "required": true, "options": ["Too slow", "About right", "Too fast"]},
+      {"field_id": "f3", "position": 2, "label": "Which topic was most useful?", "help_text": "", "input_type": "choice", "required": false, "options": ["Variables", "Loops", "Functions", "Files"]},
+      {"field_id": "f4", "position": 3, "label": "What should we improve next time?", "help_text": "", "input_type": "long_text", "required": false, "options": []},
+      {"field_id": "f5", "position": 4, "label": "Would you attend a follow-up session?", "help_text": "", "input_type": "choice", "required": false, "options": ["Yes", "Maybe", "No"]},
+      {"field_id": "f6", "position": 5, "label": "Your email (optional, only if you want a reply)", "help_text": "", "input_type": "email", "required": false, "options": []}
+    ],
+    "links": [],
+    "structure_hash": ""
+  },
+  "gold": {
+    "labelled_by": "labeller A (eval area); second labeller pending",
+    "field_types": {
+      "f1": "non_personal", "f2": "non_personal", "f3": "non_personal", "f4": "non_personal",
+      "f5": "non_personal", "f6": "email"
+    },
+    "failing_rules": [
+      {"row": "group:notice", "rule_id": "R-NOTICE-PRESENT", "note": "The anonymity sentence is not a privacy notice."},
+      {"row": "group:notice", "rule_id": "R-NOTICE-ITEMISED"},
+      {"row": "group:notice", "rule_id": "R-WITHDRAWAL"},
+      {"row": "group:notice", "rule_id": "R-RIGHTS-COMPLAINT"},
+      {"row": "group:notice", "rule_id": "R-LANGUAGE-OPTION"},
+      {"row": "group:contact", "rule_id": "R-CONTACT"},
+      {"row": "group:contact", "rule_id": "R-GRIEVANCE"},
+      {"row": "group:erasure", "rule_id": "R-ERASURE-PLAN"}
+    ],
+    "check_exemption": [],
+    "notes": [
+      "Only f6 is personal data; it is optional and its label states its purpose (a reply), so R-FIELD-PURPOSE passes.",
+      "UNSURE: R-NOTICE-PURPOSE gold = pass, because the only personal item (email) is explained as 'only if you want a reply'. A stricter labeller would want a separate purpose statement.",
+      "f4 free-text feedback is labelled non_personal (it asks about the workshop, not the person)."
+    ]
+  }
+}

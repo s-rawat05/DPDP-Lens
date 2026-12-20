@@ -1,0 +1,46 @@
+/* Design tokens: docs/SPEC.md section 14 (exact values). */
+:root {
+  --bg-base: #e9e8eb;
+  --bg-blob-peach: #f4c9bc;
+  --bg-blob-pink: #edb6c8;
+  --bg-blob-lav: #cdb8ee;
+
+  --glass-bg: rgba(255, 255, 255, 0.5);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: 1.5px solid rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(24px) saturate(140%);
+  --glass-shadow: 0 8px 32px rgba(70, 50, 110, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --glass-fallback: rgba(255, 255, 255, 0.9);
+
+  --r-card: 28px;
+  --r-tile: 24px;
+  --r-pill: 999px;
+  --r-btn-round: 50%;
+
+  --text-1: #2b2a33;
+  --text-2: #6e6a78;
+  --text-label: #8b8794;
+
+  --accent: #f26b3a;
+  --accent-soft: #ffe3d6;
+  /* Fill for primary buttons that carry text: white on #c94a17 is 4.7:1 (WCAG AA).
+     --accent stays the brand colour for icons, rings, the orb and icon-only buttons. */
+  --accent-strong: #c94a17;
+
+  --ok-fg: #2f7d55;
+  --ok-bg: #e2f3e9;
+  --flag-fg: #9a5b0e;
+  --flag-bg: #fdf0d8;
+  --fail-fg: #b8372c;
+  --fail-bg: #fce3df;
+  --info-fg: #5b4ba8;
+  --info-bg: #ece7fb;
+
+  /* Lens orb */
+  --orb-coral: #f0785a;
+  --orb-pink: #f3a6b5;
+
+  /* Hairline used by inactive pills and dividers */
+  --hairline: rgba(43, 42, 51, 0.12);
+  --focus-ring: 0 0 0 2px #fff, 0 0 0 4px rgba(242, 107, 58, 0.75);
+}

@@ -1,0 +1,54 @@
+{
+  "_comment": "SAMPLE (synthetic) website contact form, for the DPDP Lens evaluation harness. Invented business; no real people or contact details. Gold labels were written by hand from docs/SPEC.md and rules/*.yaml by one labeller; a second independent label is still needed (see eval/PROTOCOL.md).",
+  "sample": true,
+  "id": "10_website_contact",
+  "purpose": "contact_enquiry",
+  "org_type": "shop_or_small_business",
+  "necessity_answers": {"f3": true},
+  "context_answers": {"audience_may_include_children": false},
+  "field_purposes": {},
+  "form": {
+    "source_type": "website",
+    "source_url": "https://northwind-travel.example.org/contact",
+    "title": "Contact us - Northwind Travel Desk (sample)",
+    "description_text": "Send us your question and we will get back to you within two working days.",
+    "sections": [
+      {"title": "", "text": "Or write to us at hello@northwind-travel.example.org"}
+    ],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "Your name", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f2", "position": 1, "label": "Email", "help_text": "", "input_type": "email", "required": true, "options": []},
+      {"field_id": "f3", "position": 2, "label": "Phone", "help_text": "If you prefer a call back.", "input_type": "phone", "required": false, "options": []},
+      {"field_id": "f4", "position": 3, "label": "Subject", "help_text": "", "input_type": "dropdown", "required": true, "options": ["Booking", "Cancellation", "Other"]},
+      {"field_id": "f5", "position": 4, "label": "Message", "help_text": "", "input_type": "long_text", "required": true, "options": []},
+      {"field_id": "f6", "position": 5, "label": "Subscribe me to travel deals", "help_text": "", "input_type": "checkbox", "required": false, "options": ["Yes"], "is_consent_control": true, "prechecked": false}
+    ],
+    "links": [
+      {"text": "Privacy Policy", "href": "https://northwind-travel.example.org/privacy"}
+    ],
+    "structure_hash": ""
+  },
+  "gold": {
+    "labelled_by": "labeller A (eval area); second labeller pending",
+    "field_types": {
+      "f1": "full_name", "f2": "email", "f3": "phone", "f4": "non_personal", "f5": "free_text_personal",
+      "f6": "non_personal"
+    },
+    "failing_rules": [
+      {"row": "group:notice", "rule_id": "R-NOTICE-ITEMISED"},
+      {"row": "group:notice", "rule_id": "R-NOTICE-PURPOSE"},
+      {"row": "group:notice", "rule_id": "R-WITHDRAWAL"},
+      {"row": "group:notice", "rule_id": "R-RIGHTS-COMPLAINT"},
+      {"row": "group:notice", "rule_id": "R-LANGUAGE-OPTION"},
+      {"row": "group:contact", "rule_id": "R-GRIEVANCE"},
+      {"row": "group:erasure", "rule_id": "R-ERASURE-PLAN"}
+    ],
+    "check_exemption": [],
+    "notes": [
+      "UNSURE: R-NOTICE-PRESENT gold = pass because a 'Privacy Policy' link accompanies the form. The linked page is not read (DPDP Lens checks the form only), so every other notice item is judged from the form and fails; if the linked policy covers them, a labeller reading it would pass them.",
+      "UNSURE: R-CONTACT gold = pass on the general 'write to us' address; it is not specifically a contact for data questions.",
+      "f5 'Message' is labelled free_text_personal (people describe their own trip and booking). UNSURE: non_personal is defensible.",
+      "f3 help text ('If you prefer a call back') states the purpose, so R-FIELD-PURPOSE passes."
+    ]
+  }
+}

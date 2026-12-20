@@ -1,0 +1,387 @@
+{
+  "id": "dpdpReqCreated01",
+  "name": "DPDP Lens - request created emails",
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "3c159456-6286-5fbc-8f8d-95fd7e3006b2",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ],
+      "parameters": {
+        "content": "## DPDP Lens: request created\nThe API calls `POST /webhook/request-created` (header `X-Internal-Token`) when a data principal makes a request on a public notice page.\n\n1. Email the organisation's contact person.\n2. Send the requester an acknowledgement (only if they gave an email).\n\nSuccessful runs are not saved (the payload contains the requester's contact).",
+        "width": 560,
+        "height": 240
+      }
+    },
+    {
+      "id": "df4fcba2-41a5-5bb8-9191-7818b0cf444a",
+      "name": "Request created",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "00aac391-d07f-5bb6-847f-a1598b7d4f5c",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "request-created",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dpdpInternalTok1",
+          "name": "DPDP Lens internal API token"
+        }
+      }
+    },
+    {
+      "id": "f1e04fed-57d7-5cb3-ae05-0e08114bbccd",
+      "name": "Normalise request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2fc26fc1-34dc-5783-b0da-e756b6601565",
+              "name": "reference",
+              "value": "={{ String($json.body.reference ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "80661f53-3fd6-5e05-9f2b-fe38683a6e6f",
+              "name": "request_type",
+              "value": "={{ String($json.body.type ?? $json.body.request_type ?? 'request') }}",
+              "type": "string"
+            },
+            {
+              "id": "e35cb3ab-2745-5676-a48c-35dc7208b1db",
+              "name": "type_label",
+              "value": "={{ ({access: 'access', correction: 'correction', erasure: 'erasure (deletion)', grievance: 'grievance', nomination: 'nomination'})[$json.body.type ?? $json.body.request_type] ?? 'data' }}",
+              "type": "string"
+            },
+            {
+              "id": "a893ccf6-5cbc-5dcf-b276-ee640d6cf6b1",
+              "name": "received_on",
+              "value": "={{ String($json.body.received_at ?? $now.toISO()).slice(0, 10) }}",
+              "type": "string"
+            },
+            {
+              "id": "14a6cbed-fccd-55f0-8465-35624d5da01c",
+              "name": "due_on",
+              "value": "={{ String($json.body.due_at ?? '').slice(0, 10) }}",
+              "type": "string"
+            },
+            {
+              "id": "95c86c47-85d7-5be8-88da-e95672c00690",
+              "name": "form_title",
+              "value": "={{ String($json.body.form_title ?? 'your form') }}",
+              "type": "string"
+            },
+            {
+              "id": "c26cd579-d0d1-5db1-88c1-28fdd9d9604f",
+              "name": "details",
+              "value": "={{ String($json.body.details ?? '').slice(0, 2000) }}",
+              "type": "string"
+            },
+            {
+              "id": "c0fc8d9a-d7d1-57dd-8465-9cfb4713dee9",
+              "name": "org_name",
+              "value": "={{ String($json.body.org?.name ?? $json.body.org_name ?? 'the organisation') }}",
+              "type": "string"
+            },
+            {
+              "id": "2cea8321-f8fc-5157-bb8a-2b30dc4e5055",
+              "name": "org_contact_name",
+              "value": "={{ String($json.body.org?.contact_name ?? $json.body.org_contact_name ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "2e59c736-b0c5-54bd-b0ea-9deb7f22d083",
+              "name": "org_email",
+              "value": "={{ String($json.body.org?.contact_email ?? $json.body.org_contact_email ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "4f78bd5a-c61d-5772-91ea-da02ba47dc9d",
+              "name": "requester_email",
+              "value": "={{ /^[^@\\s<>,;]+@[^@\\s<>,;]+\\.[^@\\s<>,;]+$/.test(String($json.body.requester?.contact ?? $json.body.requester_contact ?? $json.body.requester_email ?? $json.body.contact ?? '').trim()) ? String($json.body.requester?.contact ?? $json.body.requester_contact ?? $json.body.requester_email ?? $json.body.contact ?? '').trim() : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "92368c86-76a6-51a8-9c24-ff94d7494f64",
+              "name": "requester_contact",
+              "value": "={{ String($json.body.requester?.contact ?? $json.body.requester_contact ?? $json.body.requester_email ?? $json.body.contact ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "e8bf0265-04ea-5ae3-b7a5-373c4b055739",
+              "name": "notice_url",
+              "value": "={{ String($json.body.notice_url ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "bcd0d30a-d51e-5132-b2dd-82f329420edb",
+              "name": "dashboard_url",
+              "value": "={{ String($json.body.dashboard_url ?? '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5f0cf85b-79be-5b2b-8424-9100bef7c1cb",
+      "name": "Organisation has an email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2bb120de-1af7-528a-8cef-7d1cea8c843f",
+              "leftValue": "={{ $('Normalise request').first().json.org_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7b420679-141f-5c89-a0b7-9c02a3ae61b7",
+      "name": "Email the organisation",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        -100
+      ],
+      "parameters": {
+        "fromEmail": "DPDP Lens <no-reply@dpdplens.local>",
+        "toEmail": "={{ $('Normalise request').first().json.org_email }}",
+        "subject": "=New {{ $('Normalise request').first().json.type_label }} request {{ $('Normalise request').first().json.reference }}: respond by {{ $('Normalise request').first().json.due_on }}",
+        "emailFormat": "text",
+        "text": "={{ $('Normalise request').first().json.org_contact_name ? 'Hello ' + $('Normalise request').first().json.org_contact_name + ',' : 'Hello,' }}\n\nA new {{ $('Normalise request').first().json.type_label }} request was made through your DPDP Lens notice page.\n\nReference: {{ $('Normalise request').first().json.reference }}\nForm: {{ $('Normalise request').first().json.form_title }}\nReceived: {{ $('Normalise request').first().json.received_on }}\nRespond by: {{ $('Normalise request').first().json.due_on || 'see DPDP Lens' }}\nRequester contact: {{ $('Normalise request').first().json.requester_contact || 'not given' }}\n\nDetails from the requester:\n{{ $('Normalise request').first().json.details || '(none)' }}\n\nOpen Consent & Requests in DPDP Lens to track and close this request.{{ $('Normalise request').first().json.dashboard_url ? '\\n' + $('Normalise request').first().json.dashboard_url : '' }}\n\n--\nSent automatically by DPDP Lens. DPDP Lens is a compliance aid, not legal advice.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "dpdpSmtpMailpit1",
+          "name": "DPDP Lens SMTP"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "08358643-f8a8-5814-aa87-16ff258b8800",
+      "name": "Requester gave an email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7dc02049-6f99-54a0-9437-3e41ba6d7d8d",
+              "leftValue": "={{ $('Normalise request').first().json.requester_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "07ce60ca-10e8-5290-b25d-76433e0bab8c",
+      "name": "Acknowledge the requester",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1160,
+        -100
+      ],
+      "parameters": {
+        "fromEmail": "DPDP Lens <no-reply@dpdplens.local>",
+        "toEmail": "={{ $('Normalise request').first().json.requester_email }}",
+        "subject": "=We received your request (ref {{ $('Normalise request').first().json.reference }})",
+        "emailFormat": "text",
+        "text": "=Hello,\n\n{{ $('Normalise request').first().json.org_name }} has received your {{ $('Normalise request').first().json.type_label }} request about \"{{ $('Normalise request').first().json.form_title }}\".\n\nReference: {{ $('Normalise request').first().json.reference }}\nReceived: {{ $('Normalise request').first().json.received_on }}\nResponse due by: {{ $('Normalise request').first().json.due_on || 'we will let you know' }}\n\nPlease keep the reference number. You do not need to do anything else now.{{ $('Normalise request').first().json.org_email ? '\\nQuestions? Contact ' + ($('Normalise request').first().json.org_contact_name ? $('Normalise request').first().json.org_contact_name + ' at ' : '') + $('Normalise request').first().json.org_email + '.' : '' }}{{ $('Normalise request').first().json.notice_url ? '\\nPrivacy notice: ' + $('Normalise request').first().json.notice_url : '' }}\n\n--\nThis is an automatic message sent by DPDP Lens on behalf of {{ $('Normalise request').first().json.org_name }}.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "dpdpSmtpMailpit1",
+          "name": "DPDP Lens SMTP"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "c542d81e-164a-5247-8d32-6d26de064dcc",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1400,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, reference: $('Normalise request').first().json.reference }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Request created": {
+      "main": [
+        [
+          {
+            "node": "Normalise request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise request": {
+      "main": [
+        [
+          {
+            "node": "Organisation has an email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organisation has an email?": {
+      "main": [
+        [
+          {
+            "node": "Email the organisation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Requester gave an email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email the organisation": {
+      "main": [
+        [
+          {
+            "node": "Requester gave an email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requester gave an email?": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge the requester",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge the requester": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "dpdpLens": "/webhook/request-created"
+  },
+  "versionId": "9e3b9c95-d495-5fc7-b69d-74e5d6a4ec6e"
+}

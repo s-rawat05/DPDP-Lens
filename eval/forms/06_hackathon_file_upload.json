@@ -1,0 +1,62 @@
+{
+  "_comment": "SAMPLE (synthetic) hackathon registration form with file uploads, for the DPDP Lens evaluation harness. Invented organisation; no real people or contact details. Gold labels were written by hand from docs/SPEC.md and rules/*.yaml by one labeller; a second independent label is still needed (see eval/PROTOCOL.md).",
+  "sample": true,
+  "id": "06_hackathon_file_upload",
+  "purpose": "competition_or_hackathon",
+  "org_type": "educational_institution",
+  "necessity_answers": {"f3": true, "f6": false, "f7": true, "f8": true},
+  "context_answers": {"audience_may_include_children": false, "upload_safeguards_confirmed": false},
+  "field_purposes": {},
+  "form": {
+    "source_type": "google_form",
+    "source_url": null,
+    "title": "CodeSprint 2027 - Riverbend Institute of Technology (sample)",
+    "description_text": "A 36-hour hackathon for college students. Teams of 2 to 4; register each member separately. Registration fee: Rs 200 per member. Queries: codesprint@riverbend-tech.example.edu",
+    "sections": [],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "Participant name", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f2", "position": 1, "label": "Email", "help_text": "", "input_type": "email", "required": true, "options": []},
+      {"field_id": "f3", "position": 2, "label": "Phone", "help_text": "We will call you only if the schedule changes.", "input_type": "phone", "required": true, "options": []},
+      {"field_id": "f4", "position": 3, "label": "College name", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f5", "position": 4, "label": "Team name", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f6", "position": 5, "label": "GitHub profile link", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f7", "position": 6, "label": "Upload your college ID card (photo or PDF)", "help_text": "To verify that you are a college student.", "input_type": "file_upload", "required": true, "options": []},
+      {"field_id": "f8", "position": 7, "label": "Upload payment screenshot", "help_text": "Proof of the Rs 200 registration fee.", "input_type": "file_upload", "required": true, "options": []},
+      {"field_id": "f9", "position": 8, "label": "T-shirt size", "help_text": "", "input_type": "dropdown", "required": false, "options": ["S", "M", "L", "XL"]},
+      {"field_id": "f10", "position": 9, "label": "Any dietary restrictions or allergies?", "help_text": "", "input_type": "short_text", "required": false, "options": []},
+      {"field_id": "f11", "position": 10, "label": "I agree to the hackathon rules and to sharing my details with our sponsors", "help_text": "", "input_type": "checkbox", "required": true, "options": ["I agree"], "is_consent_control": true, "prechecked": false}
+    ],
+    "links": [],
+    "structure_hash": ""
+  },
+  "gold": {
+    "labelled_by": "labeller A (eval area); second labeller pending",
+    "field_types": {
+      "f1": "full_name", "f2": "email", "f3": "phone", "f4": "institution_name", "f5": "non_personal",
+      "f6": "social_media_handle", "f7": "other_personal", "f8": "payment_reference", "f9": "non_personal",
+      "f10": "health_information", "f11": "non_personal"
+    },
+    "failing_rules": [
+      {"row": "f6", "rule_id": "R-NECESSITY", "note": "Organisers said they do not review GitHub links when judging (if_no: make optional)."},
+      {"row": "f7", "rule_id": "R-UPLOAD-SECURITY", "note": "Upload safeguards not confirmed (context answer no)."},
+      {"row": "f8", "rule_id": "R-UPLOAD-SECURITY", "note": "Upload safeguards not confirmed (context answer no)."},
+      {"row": "f10", "rule_id": "R-NECESSITY", "note": "Health data is excessive for a hackathon in purposes.yaml."},
+      {"row": "group:notice", "rule_id": "R-NOTICE-PRESENT"},
+      {"row": "group:notice", "rule_id": "R-NOTICE-ITEMISED"},
+      {"row": "group:notice", "rule_id": "R-NOTICE-PURPOSE"},
+      {"row": "group:notice", "rule_id": "R-WITHDRAWAL"},
+      {"row": "group:notice", "rule_id": "R-RIGHTS-COMPLAINT"},
+      {"row": "group:notice", "rule_id": "R-LANGUAGE-OPTION"},
+      {"row": "group:contact", "rule_id": "R-GRIEVANCE"},
+      {"row": "group:erasure", "rule_id": "R-ERASURE-PLAN"},
+      {"row": "group:consent", "rule_id": "R-CONSENT-AFFIRMATIVE", "note": "One tick bundles agreeing to the rules with sharing data with sponsors."}
+    ],
+    "check_exemption": [],
+    "notes": [
+      "f7 (college ID card upload) is labelled other_personal: an institution ID document, not a government ID. UNSURE: roll_or_enrolment_no or photo are also defensible.",
+      "UNSURE: f10 allergies. Arguably needed for catering safety at a 36-hour event, but purposes.yaml says health data is excessive for this purpose, and gold follows the rules data.",
+      "UNSURE: f8 'Proof of the Rs 200 registration fee' is taken as a stated purpose.",
+      "R-CONTACT passes (queries email in the description)."
+    ]
+  }
+}

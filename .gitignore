@@ -22,3 +22,6 @@ uploads/
 # Legal text extraction scratch (the PDFs and clauses.json ARE committed)
 legal/*.txt
 eval/out/
+
+# Real (non-synthetic) evaluation forms stay private
+eval/real/

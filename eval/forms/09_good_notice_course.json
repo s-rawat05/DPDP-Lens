@@ -1,0 +1,49 @@
+{
+  "_comment": "SAMPLE (synthetic) course enrolment form that already carries a good notice (withdrawal, rights, contact, grievance and deletion text), for the DPDP Lens evaluation harness. Expected: no failures. Invented organisation; no real people or contact details. Gold labels were written by hand from docs/SPEC.md and rules/*.yaml by one labeller; a second independent label is still needed (see eval/PROTOCOL.md).",
+  "sample": true,
+  "id": "09_good_notice_course",
+  "purpose": "course_enrolment",
+  "org_type": "ngo",
+  "necessity_answers": {},
+  "context_answers": {"audience_may_include_children": false},
+  "field_purposes": {},
+  "form": {
+    "source_type": "google_form",
+    "source_url": null,
+    "title": "Maple Leaf Community Library - Spoken English Evening Course for Adults (sample)",
+    "description_text": "A free 10-week spoken English course for adults (18 and above).",
+    "sections": [
+      {
+        "title": "Privacy notice",
+        "text": "Maple Leaf Community Library (sample) collects your full name, mobile number, email address (optional) and whether you are 18 or older. We use these details only to enrol you in this course and to send you class updates: your mobile number is used to send class reminders by SMS, and your email address is used to send study material. You can withdraw your consent at any time by writing to privacy@mapleleaf-library.example.org; withdrawing is as easy as giving consent. You have the right to access, correct and erase your personal data, and you can complain to the Data Protection Board of India. For questions about your data, contact our data protection contact at privacy@mapleleaf-library.example.org. You can raise a grievance with our grievance officer at the same address; we respond within 30 days. Your responses will be deleted within 30 days after the course ends. This notice is also available in Hindi below."
+      },
+      {
+        "title": "गोपनीयता सूचना (हिंदी संस्करण)",
+        "text": "हम आपके डेटा का उपयोग केवल इस पाठ्यक्रम में नामांकन और कक्षा की सूचनाएँ भेजने के लिए करेंगे। आप किसी भी समय अपनी सहमति वापस ले सकते हैं।"
+      }
+    ],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "Full name", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f2", "position": 1, "label": "Mobile number", "help_text": "", "input_type": "phone", "required": true, "options": []},
+      {"field_id": "f3", "position": 2, "label": "Email address (optional)", "help_text": "", "input_type": "email", "required": false, "options": []},
+      {"field_id": "f4", "position": 3, "label": "Are you 18 or older?", "help_text": "", "input_type": "choice", "required": true, "options": ["Yes", "No"]},
+      {"field_id": "f5", "position": 4, "label": "Which batch do you prefer?", "help_text": "", "input_type": "choice", "required": true, "options": ["Monday and Wednesday", "Tuesday and Thursday"]},
+      {"field_id": "f6", "position": 5, "label": "I have read the privacy notice and agree to the use of my details for this course.", "help_text": "", "input_type": "checkbox", "required": true, "options": ["I agree"], "is_consent_control": true, "prechecked": false}
+    ],
+    "links": [],
+    "structure_hash": ""
+  },
+  "gold": {
+    "labelled_by": "labeller A (eval area); second labeller pending",
+    "field_types": {
+      "f1": "full_name", "f2": "phone", "f3": "email", "f4": "age_or_age_band", "f5": "non_personal",
+      "f6": "non_personal"
+    },
+    "failing_rules": [],
+    "check_exemption": [],
+    "notes": [
+      "Every personal field is 'needed' for course enrolment in purposes.yaml and the notice covers itemisation, purpose, withdrawal, rights, Board complaint, contact, grievance period, deletion and a Hindi version. Gold: no failing rules. This form measures spurious flags (precision).",
+      "Audience is adults only (stated, plus an 18-or-older question), so the children rules do not apply."
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "_comment": "SAMPLE (synthetic) student-club membership form in Hindi, for the DPDP Lens evaluation harness. Invented club; no real people or contact details. Gold labels were written by hand from docs/SPEC.md and rules/*.yaml by one labeller; a second independent label (by a fluent Hindi reader) is still needed (see eval/PROTOCOL.md).",
+  "sample": true,
+  "id": "05_club_membership_hindi",
+  "purpose": "club_membership",
+  "org_type": "student_club",
+  "necessity_answers": {"f3": true, "f6": true},
+  "context_answers": {"audience_may_include_children": false},
+  "field_purposes": {},
+  "form": {
+    "source_type": "google_form",
+    "source_url": null,
+    "title": "हरित पर्यावरण क्लब - सदस्यता फ़ॉर्म (नमूना / sample)",
+    "description_text": "हमारे क्लब से जुड़ने के लिए यह फ़ॉर्म भरें। सदस्यों को हर महीने पौधारोपण और सफ़ाई अभियानों की जानकारी दी जाएगी।",
+    "sections": [],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "पूरा नाम", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f2", "position": 1, "label": "ईमेल पता", "help_text": "", "input_type": "email", "required": true, "options": []},
+      {"field_id": "f3", "position": 2, "label": "मोबाइल नंबर (व्हाट्सएप)", "help_text": "क्लब के व्हाट्सएप ग्रुप में जोड़ने के लिए", "input_type": "phone", "required": true, "options": []},
+      {"field_id": "f4", "position": 3, "label": "कॉलेज का नाम", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f5", "position": 4, "label": "पाठ्यक्रम और वर्ष", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f6", "position": 5, "label": "रोल नंबर", "help_text": "", "input_type": "short_text", "required": true, "options": []},
+      {"field_id": "f7", "position": 6, "label": "जाति / वर्ग", "help_text": "", "input_type": "choice", "required": true, "options": ["सामान्य", "ओबीसी", "एससी", "एसटी"]},
+      {"field_id": "f8", "position": 7, "label": "आप किन गतिविधियों में भाग लेना चाहेंगे?", "help_text": "", "input_type": "checkbox", "required": false, "options": ["पौधारोपण", "सफ़ाई अभियान", "जागरूकता रैली"]}
+    ],
+    "links": [],
+    "structure_hash": ""
+  },
+  "gold": {
+    "labelled_by": "labeller A (eval area); second labeller pending",
+    "field_types": {
+      "f1": "full_name", "f2": "email", "f3": "phone", "f4": "institution_name", "f5": "course_or_class",
+      "f6": "roll_or_enrolment_no", "f7": "religion_or_caste", "f8": "non_personal"
+    },
+    "failing_rules": [
+      {"row": "f6", "rule_id": "R-FIELD-PURPOSE", "note": "Answered yes (verify enrolled students) but the form never says why the roll number is asked."},
+      {"row": "f7", "rule_id": "R-NECESSITY", "note": "Caste category is excessive for club membership."},
+      {"row": "group:notice", "rule_id": "R-NOTICE-PRESENT"},
+      {"row": "group:notice", "rule_id": "R-NOTICE-ITEMISED"},
+      {"row": "group:notice", "rule_id": "R-NOTICE-PURPOSE"},
+      {"row": "group:notice", "rule_id": "R-WITHDRAWAL"},
+      {"row": "group:notice", "rule_id": "R-RIGHTS-COMPLAINT"},
+      {"row": "group:notice", "rule_id": "R-LANGUAGE-OPTION"},
+      {"row": "group:contact", "rule_id": "R-CONTACT"},
+      {"row": "group:contact", "rule_id": "R-GRIEVANCE"},
+      {"row": "group:erasure", "rule_id": "R-ERASURE-PLAN"}
+    ],
+    "check_exemption": [],
+    "notes": [
+      "f3 help text says the number is used to add members to the club's WhatsApp group, so R-FIELD-PURPOSE passes for f3.",
+      "The description says what members will receive, not why the data is collected, so R-NOTICE-PURPOSE fails.",
+      "UNSURE: the labeller is not a fluent Hindi reader; the Hindi strings should be checked by one."
+    ]
+  }
+}

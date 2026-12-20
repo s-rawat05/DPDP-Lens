@@ -1,0 +1,204 @@
+# DPDP Lens: the whole stack on one laptop.
+#
+#   make env    # once: .env from .env.example with fresh secrets
+#   make up     # docker compose up --build -d
+#
+#   Web app   http://localhost:5173   (WEB_PORT)
+#   Mailpit   http://localhost:8025   (MAILPIT_UI_PORT; demo inbox for every email)
+#   n8n       http://localhost:5678   (N8N_PORT; workflows are imported and activated at start)
+#   API       http://localhost:8080   (API_PORT; the web app proxies /api, so you rarely need this)
+#
+# Settings come from .env. Ports are overridable, e.g.: WEB_PORT=3000 make up
+# (if you change WEB_PORT, also change PUBLIC_BASE_URL and WEB_ORIGIN in .env).
+# Behind a TLS-intercepting proxy, also pass -f docker-compose.sandbox.yml (see that file).
+
+name: dpdp-lens
+
+x-app-build: &app-build
+  context: .
+  dockerfile: apps/api/Dockerfile
+
+x-app-common: &app-common
+  env_file: .env
+  restart: unless-stopped
+  # Chromium (crawler, PDF export) needs more shared memory than Docker's 64 MB default.
+  shm_size: 1gb
+  extra_hosts:
+    - "host.docker.internal:host-gateway"   # Ollama on the host (OLLAMA_BASE_URL)
+
+services:
+  # One-shot: make the data volume writable for YugabyteDB's unprivileged user (uid 10001).
+  yugabytedb-init:
+    image: yugabytedb/yugabyte:2026.1.3.3-b3
+    user: "0:0"
+    entrypoint: ["chown", "-R", "10001:100", "/home/yugabyte/var"]
+    volumes:
+      - yb_data:/home/yugabyte/var
+    restart: "no"
+
+  yugabytedb:
+    image: yugabytedb/yugabyte:2026.1.3.3-b3
+    command: ["bin/yugabyted", "start", "--background=false", "--ui=false", "--base_dir=/home/yugabyte/var"]
+    depends_on:
+      yugabytedb-init:
+        condition: service_completed_successfully
+    volumes:
+      - yb_data:/home/yugabyte/var
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${YB_PORT:-5433}:5433"
+    healthcheck:
+      # YSQL listens on the container's hostname, not on localhost.
+      test: ["CMD-SHELL", "bin/ysqlsh -h \"$$(hostname)\" -p 5433 -U yugabyte -d yugabyte -tAc 'select 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # Job queue and rate-limit counters only: nothing needs to survive a restart.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+      MP_MAX_MESSAGES: "5000"
+      TZ: ${GENERIC_TIMEZONE:-Asia/Kolkata}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${MAILPIT_UI_PORT:-8025}:8025"
+      - "${BIND_ADDRESS:-127.0.0.1}:${MAILPIT_SMTP_PORT:-1025}:1025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:3.6.8
+    # Imports the credentials + workflows from ./n8n and publishes them, then runs `n8n start`.
+    entrypoint: ["tini", "--", "/bin/sh", "/opt/dpdp/docker-entrypoint.sh"]
+    environment:
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      N8N_EDITOR_BASE_URL: http://localhost:${N8N_PORT:-5678}/
+      # Webhook URLs as the API (inside the Compose network) calls them.
+      N8N_WEBHOOK_URL: http://n8n:5678/
+      N8N_SECURE_COOKIE: "false"        # editor over plain http://localhost
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      # Request payloads contain requester contacts: keep failed runs only briefly.
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "72"
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-Asia/Kolkata}
+      TZ: ${GENERIC_TIMEZONE:-Asia/Kolkata}
+      # Used by n8n/scripts/prepare-import.cjs to build the credentials and workflows.
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-DPDP Lens <no-reply@dpdplens.local>}
+      DPDP_API_URL: http://api:8080
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/opt/dpdp/workflows:ro
+      - ./n8n/scripts:/opt/dpdp/scripts:ro
+      - ./n8n/docker-entrypoint.sh:/opt/dpdp/docker-entrypoint.sh:ro
+    depends_on:
+      mailpit:
+        condition: service_healthy
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${N8N_PORT:-5678}:5678"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/dpdp-n8n-imported && wget -q -O /dev/null http://127.0.0.1:5678/healthz/readiness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 240s
+    restart: unless-stopped
+
+  api:
+    <<: *app-common
+    build: *app-build
+    # migrate -> index-clauses -> seed (SEED_DEMO=true) -> uvicorn :8080 (scripts/docker/api-start.sh)
+    command: ["api-start"]
+    environment:
+      SEED_DEMO: ${SEED_DEMO:-true}
+      # Tesseract's OpenMP threads oversubscribe the CPU under load (0.6 s -> 15+ s per image).
+      # OCR runs here only with JOBS_MODE=inline.
+      OMP_THREAD_LIMIT: "1"
+    depends_on:
+      yugabytedb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+
+  worker:
+    <<: *app-common
+    build:
+      <<: *app-build
+      args:
+        WITH_PADDLE: ${WITH_PADDLE:-true}
+    command: ["python", "worker.py"]
+    environment:
+      # Tesseract's OpenMP threads oversubscribe the CPU under load (0.6 s -> 15+ s per image).
+      OMP_THREAD_LIMIT: "1"
+    depends_on:
+      api:
+        condition: service_healthy   # migrations have run
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # Healthy while this container's RQ worker is registered in Redis.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, socket, sys; from redis import Redis; from rq import Worker; r = Redis.from_url(os.environ['REDIS_URL']); sys.exit(0 if any(w.hostname == socket.gethostname() for w in Worker.all(connection=r)) else 1)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-5173}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  yb_data:
+  n8n_data:

@@ -1,0 +1,44 @@
+# Build context for every image is the repository root (the API reads rules/, legal/ and
+# fixtures/ at run time; the Hugging Face image also builds the web app).
+# Keep the context small and free of secrets.
+
+# VCS / CI / editor
+.git
+.github
+.vscode
+.idea
+**/.DS_Store
+
+# Secrets and local runtime data (never baked into images)
+.env
+.env.*
+!.env.example
+data/
+uploads/
+**/*.log
+
+# Python
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+apps/api/tests
+
+# Node / web build output (rebuilt inside the image)
+**/node_modules
+apps/web/dist
+**/*.tsbuildinfo
+apps/web/coverage
+
+# Legal text scratch extractions (the PDFs and clauses.json are kept)
+legal/*.txt
+
+# Not needed inside images
+docs/
+eval/out
+n8n/
+docker-compose*.yml
+Makefile

@@ -18,8 +18,10 @@ def n8n_enabled() -> bool:
 
 
 def post_json(url: str, payload: dict[str, Any]) -> bool:
+    # The n8n webhooks only accept calls carrying the shared internal token.
+    headers = {"X-Internal-Token": get_settings().internal_api_token}
     try:
-        resp = httpx.post(url, json=payload, timeout=TIMEOUT_S)
+        resp = httpx.post(url, json=payload, headers=headers, timeout=TIMEOUT_S)
         return 200 <= resp.status_code < 300
     except httpx.HTTPError as exc:
         log.warning("n8n webhook failed (%s)", type(exc).__name__)

@@ -73,7 +73,11 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 # Download the PaddleOCR models at build time, so OCR works without internet at run time (e.g. a venue
 # without Wi-Fi). Same constructor as app/parsers/paper.py::_paddle_model. Models come from Hugging
 # Face (PaddleX's default source); TLS is verified against the system trust store.
-ENV PADDLE_PDX_CACHE_HOME=/opt/paddlex
+# oneDNN is off: with paddlepaddle 3.3 its CPU kernels fail under the PIR executor
+# ("ConvertPirAttribute2RuntimeAttribute not support"), which made every PaddleOCR call fall back
+# to Tesseract. Ignored when PaddleOCR is not installed.
+ENV PADDLE_PDX_CACHE_HOME=/opt/paddlex \
+    PADDLE_PDX_ENABLE_MKLDNN_BYDEFAULT=False
 RUN --mount=type=secret,id=extra_ca,required=false \
     if [ "$WITH_PADDLE" = "true" ]; then \
       sh /usr/local/bin/install-extra-ca \

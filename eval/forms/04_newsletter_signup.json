@@ -1,0 +1,51 @@
+{
+  "_comment": "SAMPLE (synthetic) newsletter signup form with a pre-ticked marketing box, for the DPDP Lens evaluation harness. Invented organisation; no real people or contact details. Gold labels were written by hand from docs/SPEC.md and rules/*.yaml by one labeller; a second independent label is still needed (see eval/PROTOCOL.md).",
+  "sample": true,
+  "id": "04_newsletter_signup",
+  "purpose": "newsletter_signup",
+  "org_type": "shop_or_small_business",
+  "necessity_answers": {"f2": true},
+  "context_answers": {"audience_may_include_children": false},
+  "field_purposes": {},
+  "form": {
+    "source_type": "website",
+    "source_url": "https://greenleaf-organics.example.org/newsletter",
+    "title": "Green Leaf Organic Store - Weekly Newsletter (sample)",
+    "description_text": "Get our weekly newsletter with seasonal recipes and store news. We use your email address only to send you the newsletter. You can unsubscribe at any time using the link in every email.",
+    "sections": [],
+    "fields": [
+      {"field_id": "f1", "position": 0, "label": "Email address", "help_text": "", "input_type": "email", "required": true, "options": []},
+      {"field_id": "f2", "position": 1, "label": "First name", "help_text": "So we can greet you by name.", "input_type": "short_text", "required": false, "options": []},
+      {"field_id": "f3", "position": 2, "label": "Birthday (for a birthday discount)", "help_text": "", "input_type": "date", "required": false, "options": []},
+      {"field_id": "f4", "position": 3, "label": "City", "help_text": "", "input_type": "short_text", "required": false, "options": []},
+      {"field_id": "f5", "position": 4, "label": "I agree to receive the weekly newsletter", "help_text": "", "input_type": "checkbox", "required": true, "options": ["I agree"], "is_consent_control": true, "prechecked": false},
+      {"field_id": "f6", "position": 5, "label": "Also send me partner offers and promotions", "help_text": "", "input_type": "checkbox", "required": false, "options": ["Yes"], "is_consent_control": true, "prechecked": true}
+    ],
+    "links": [],
+    "structure_hash": ""
+  },
+  "gold": {
+    "labelled_by": "labeller A (eval area); second labeller pending",
+    "field_types": {
+      "f1": "email", "f2": "full_name", "f3": "date_of_birth", "f4": "postal_address",
+      "f5": "non_personal", "f6": "non_personal"
+    },
+    "failing_rules": [
+      {"row": "f3", "rule_id": "R-NECESSITY", "note": "A birthday (full date) is excessive for a newsletter (matrix: replace)."},
+      {"row": "f4", "rule_id": "R-NECESSITY", "note": "City is part of a postal address in the taxonomy; excessive for a newsletter."},
+      {"row": "group:notice", "rule_id": "R-NOTICE-ITEMISED", "note": "The notice mentions only the email address, not the name, birthday or city."},
+      {"row": "group:notice", "rule_id": "R-RIGHTS-COMPLAINT"},
+      {"row": "group:notice", "rule_id": "R-LANGUAGE-OPTION"},
+      {"row": "group:contact", "rule_id": "R-CONTACT"},
+      {"row": "group:contact", "rule_id": "R-GRIEVANCE"},
+      {"row": "group:erasure", "rule_id": "R-ERASURE-PLAN"},
+      {"row": "group:consent", "rule_id": "R-CONSENT-AFFIRMATIVE", "note": "The partner-offers box is pre-ticked."}
+    ],
+    "check_exemption": [],
+    "notes": [
+      "Notice present, purpose stated and withdrawal (unsubscribe at any time) pass from the description.",
+      "UNSURE: f4 'City' as postal_address follows the taxonomy keyword list; some labellers would call a city alone other_personal.",
+      "Consent checkboxes are labelled non_personal by convention."
+    ]
+  }
+}

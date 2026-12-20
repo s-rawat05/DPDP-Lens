@@ -1,0 +1,40 @@
+# OPTIONAL override for building behind a TLS-intercepting HTTPS proxy (CI sandboxes, some
+# corporate networks). NOT needed on a normal laptop.
+#
+#   EXTRA_CA_FILE=/path/to/ca-bundle.crt \
+#   docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up --build -d
+#
+# Builds use the host network (so a proxy on 127.0.0.1 is reachable), pass the proxy variables
+# as build arguments and give the proxy's CA bundle to the Dockerfiles as the optional
+# BuildKit secret "extra_ca" (see scripts/docker/install-extra-ca.sh).
+
+x-sandbox-build: &sandbox-build
+  network: host
+  args:
+    HTTPS_PROXY: ${HTTPS_PROXY:-}
+    https_proxy: ${HTTPS_PROXY:-}
+    NO_PROXY: ${NO_PROXY:-}
+    no_proxy: ${NO_PROXY:-}
+  secrets:
+    - extra_ca
+
+services:
+  api:
+    build:
+      <<: *sandbox-build
+  worker:
+    build:
+      <<: *sandbox-build
+      args:
+        WITH_PADDLE: ${WITH_PADDLE:-true}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        https_proxy: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+        no_proxy: ${NO_PROXY:-}
+  web:
+    build:
+      <<: *sandbox-build
+
+secrets:
+  extra_ca:
+    file: ${EXTRA_CA_FILE:-/root/.ccr/ca-bundle.crt}
