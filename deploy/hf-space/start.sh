@@ -1,5 +1,5 @@
 #!/bin/sh
-# DPDP Lens hosted demo (Hugging Face Spaces): PostgreSQL 16 + pgvector, Redis and the API in ONE
+# DPDP Lens hosted demo (Hugging Face Spaces or Render): PostgreSQL 16 + pgvector, Redis and the API in ONE
 # container, running as uid 1000.
 #
 #   1. choose a writable data directory (/data when the Space has persistent storage, else $HOME/data)
@@ -61,10 +61,18 @@ if [ ! -s "$PGDATA/PG_VERSION" ]; then
 listen_addresses = '127.0.0.1'
 port = 5432
 unix_socket_directories = '/tmp'
-max_connections = 50
-shared_buffers = 128MB
 CONF
 fi
+# Memory settings are rewritten on every boot so small hosts (Render free: 512 MB) can lower them.
+conf="$PGDATA/conf.d"
+mkdir -p "$conf"
+grep -q "include_dir = 'conf.d'" "$PGDATA/postgresql.conf" || echo "include_dir = 'conf.d'" >> "$PGDATA/postgresql.conf"
+cat > "$conf/memory.conf" <<CONF
+max_connections = ${PG_MAX_CONNECTIONS:-50}
+shared_buffers = ${PG_SHARED_BUFFERS:-128MB}
+work_mem = ${PG_WORK_MEM:-4MB}
+maintenance_work_mem = ${PG_MAINTENANCE_WORK_MEM:-64MB}
+CONF
 
 log "starting PostgreSQL"
 # A fresh container never has PostgreSQL running yet: a leftover pid file is from an unclean stop.
@@ -86,9 +94,13 @@ export DATABASE_URL="postgresql+psycopg://dpdp:${GEN_DB_PASSWORD}@127.0.0.1:5432
 export REDIS_URL="redis://127.0.0.1:6379/0"
 
 # --- public URL ------------------------------------------------------------------------------
-# Hugging Face sets SPACE_HOST (e.g. "user-dpdp-lens.hf.space") and serves it over HTTPS.
+# Hugging Face sets SPACE_HOST (e.g. "user-dpdp-lens.hf.space"); Render sets RENDER_EXTERNAL_URL
+# (e.g. "https://dpdp-lens.onrender.com"). Both serve the app over HTTPS.
 if [ -n "${SPACE_HOST:-}" ]; then
   export PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-https://${SPACE_HOST}}"
+  export COOKIE_SECURE="${COOKIE_SECURE:-true}"
+elif [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
+  export PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-${RENDER_EXTERNAL_URL%/}}"
   export COOKIE_SECURE="${COOKIE_SECURE:-true}"
 else
   export PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-http://localhost:${PORT}}"

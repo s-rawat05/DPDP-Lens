@@ -1,0 +1,28 @@
+# Render Blueprint: the single-container DPDP Lens demo (PostgreSQL + pgvector, Redis, API and
+# web app in one image, built from deploy/hf-space/Dockerfile). Click the "Deploy to Render"
+# button in README.md, or New -> Blueprint in the Render dashboard and pick this repository.
+#
+# Free plan notes: 512 MB RAM (the demo peaks around 270 MB, PDF export included), the service
+# sleeps after 15 idle minutes (the first visit then takes about a minute), and there is no disk,
+# so every restart or deploy starts from a freshly seeded SAMPLE organisation. Secrets
+# (JWT_SECRET, ENCRYPTION_KEY, INTERNAL_API_TOKEN) are generated inside the container at boot.
+services:
+  - type: web
+    name: dpdp-lens
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/hf-space/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "7860"
+      # Keep PostgreSQL small enough for a 512 MB instance.
+      - key: PG_SHARED_BUFFERS
+        value: 32MB
+      - key: PG_MAX_CONNECTIONS
+        value: "20"
+      - key: PG_MAINTENANCE_WORK_MEM
+        value: 32MB

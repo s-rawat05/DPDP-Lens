@@ -13,6 +13,8 @@ Built by **Team PRIME ERA**, Graphic Era Hill University, Bhimtal, for CodeBuild
 
 **Live demo:** _link added after deployment_ (sample data; click **Try the sample organisation**)
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/s-rawat05/DPDP-Lens)
+
 ---
 
 ## What it does
@@ -84,13 +86,24 @@ signal is dropped. If the LLM fails, DPDP Lens falls back to the keyword classif
 5. Open the notice page on a phone. Use **Make a request → Erasure**. The request gets a reference
    number and a 90-day deadline, it appears under **Consent & Requests**, and the emails arrive in Mailpit.
 
-## Hosted demo (Hugging Face Spaces)
+## Hosted demo (Render or Hugging Face Spaces)
 
 The hosted demo is one Docker container (`deploy/hf-space/`). It holds PostgreSQL 16 + pgvector,
 Redis, the API and the built web app. Jobs run inline, emails go to an in-app inbox, and reminders run
 on a built-in scheduler. The sample organisation is seeded on every boot.
 
-**Option A, from GitHub (recommended).**
+**Render (one click).**
+1. Click **Deploy to Render** above.
+2. Sign in with GitHub and approve the Blueprint (`render.yaml`: a free Docker web service in Singapore).
+3. Wait for the first build, which takes about 10–15 minutes. The app is then at
+   `https://dpdp-lens.onrender.com`, or a similar name if that one is taken.
+
+On the free plan:
+- the service has 512 MB of RAM; the demo peaks around 270 MB, PDF export included;
+- it sleeps after 15 idle minutes, so the first visit after that takes about a minute;
+- it has no disk, so every restart starts again from the freshly seeded sample organisation.
+
+**Hugging Face Spaces, from GitHub.**
 1. In the repository, open Settings → Secrets and variables → Actions.
 2. Add a secret `HF_TOKEN`: a Hugging Face access token with **write** permission.
 3. Optionally, add a variable `HF_SPACE` such as `your-hf-username/dpdp-lens`.
@@ -98,7 +111,7 @@ on a built-in scheduler. The sample organisation is seeded on every boot.
 The **Deploy demo to Hugging Face** workflow then publishes the Space after every green CI run on `main`.
 You can also start it by hand from the Actions tab.
 
-**Option B, from your machine.**
+**Hugging Face Spaces, from your machine.**
 
 ```bash
 pip install huggingface_hub

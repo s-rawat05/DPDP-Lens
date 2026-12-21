@@ -23,8 +23,9 @@ This file records where the build differs from the product spec (`docs/SPEC.md`)
 ## Database
 
 - The Docker Compose stack runs **YugabyteDB 2026.1.3.3** (YSQL) with pgvector and a `ybhnsw` vector index.
-- The **hosted demo** (Hugging Face Spaces, one container) runs **PostgreSQL 16 + pgvector** with an
-  `hnsw` index. The same SQL migrations detect which database they run on.
+- The **hosted demo** (one container, deployable on Render via `render.yaml` or on Hugging Face Spaces) runs
+  **PostgreSQL 16 + pgvector** with an `hnsw` index. Render's free plan (512 MB) is the default target:
+  the container peaks around 270 MB under a full scan, fix and PDF export. The same SQL migrations detect which database they run on.
 
 ## Jobs, email and scheduling
 
