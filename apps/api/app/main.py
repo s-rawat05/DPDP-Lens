@@ -57,6 +57,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await asyncio.to_thread(_startup_migrate, settings)
+        if _truthy(os.environ.get("WARMUP_ON_STARTUP"), False):
+            # Single-container demo: index clauses / seed the sample org without holding the port shut.
+            from app.services.warmup import start_warmup
+
+            start_warmup(seed_demo=_truthy(os.environ.get("SEED_DEMO"), True))
         task = None
         if settings.internal_scheduler:
             from app.jobs.scheduler import start_scheduler

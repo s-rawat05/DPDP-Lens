@@ -9,13 +9,13 @@
     docker build /tmp/space                                 # ...and build exactly what is uploaded
 
 Uploads the files the Space needs (respecting .gitignore; never node_modules, .venv, dist, .env or
-the legal/*.txt extractions), with deploy/hf-space/Dockerfile and deploy/hf-space/README.md placed
+the legal/*.txt extractions), with the root Dockerfile and deploy/hf-space/README.md placed
 at the Space root as Dockerfile and README.md. Files in the Space that are no longer part of the
 upload are deleted in the same commit. The token is read from HF_TOKEN and never printed.
 
 The upload is text only, so it needs no Git LFS/Xet storage: the official PDFs are left out (the app
 reads legal/clauses.json; Why? links to the official source_url) and the PDF fonts (*.woff2) are
-copied from the npm @fontsource packages inside the image (deploy/hf-space/Dockerfile). Every run
+copied from the npm @fontsource packages inside the image (the root Dockerfile). Every run
 refuses binary files (a NUL byte) and files over 10 MB.
 """
 
@@ -33,12 +33,13 @@ from pathlib import Path, PurePosixPath
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SPACE_NAME = "dpdp-lens"
 
-# Top-level paths the Space image needs (see deploy/hf-space/Dockerfile).
+# Top-level paths the Space image needs (see the root Dockerfile).
 INCLUDE_ROOTS = (
     ".dockerignore",
     "apps/api",
     "apps/web",
     "deploy/hf-space/start.sh",
+    "deploy/hf-space/build-template-db.sh",
     "fixtures",
     "legal",
     "rules",
@@ -46,7 +47,7 @@ INCLUDE_ROOTS = (
 )
 # Placed at the Space root: (repo path, path in the Space).
 ROOT_FILES = (
-    ("deploy/hf-space/Dockerfile", "Dockerfile"),
+    ("Dockerfile", "Dockerfile"),
     ("deploy/hf-space/README.md", "README.md"),
 )
 # Never uploaded, whatever .gitignore says.

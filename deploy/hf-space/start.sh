@@ -1,11 +1,12 @@
 #!/bin/sh
-# DPDP Lens hosted demo (Hugging Face Spaces or Render): PostgreSQL 16 + pgvector, Redis and the API in ONE
+# DPDP Lens hosted demo (Hugging Face Spaces or Render): PostgreSQL 17 + pgvector, Redis and the API in ONE
 # container, running as uid 1000.
 #
 #   1. choose a writable data directory (/data when the Space has persistent storage, else $HOME/data)
 #   2. use JWT_SECRET / ENCRYPTION_KEY / INTERNAL_API_TOKEN from Space secrets, or generate them once
-#   3. initialise PostgreSQL on first boot, then start PostgreSQL and Redis (localhost only)
-#   4. migrate, index the legal clauses, seed the SAMPLE organisation
+#   3. on first boot copy the image's ready-made PostgreSQL cluster (or initdb), then start PostgreSQL
+#      and Redis (localhost only)
+#   4. migrate in the app's startup; index clauses (if missing) and seed the SAMPLE org in the background
 #   5. exec uvicorn on 0.0.0.0:${PORT:-7860}
 #
 # Secrets and the database password are never printed.
@@ -50,18 +51,28 @@ use_secret INTERNAL_API_TOKEN "$GEN_INTERNAL_API_TOKEN"
 use_secret ENCRYPTION_KEY "$GEN_ENCRYPTION_KEY"
 
 # --- 3. PostgreSQL + Redis ---------------------------------------------------------------------
+TEMPLATE=/opt/dpdp/pgtemplate
+from_template=false
 if [ ! -s "$PGDATA/PG_VERSION" ]; then
-  log "initialising PostgreSQL"
-  pwfile="$(mktemp)"
-  printf '%s\n' "$GEN_DB_PASSWORD" > "$pwfile"
-  initdb -D "$PGDATA" -U dpdp --pwfile="$pwfile" --auth=scram-sha-256 -E UTF8 --locale=C.UTF-8 >/dev/null
-  rm -f "$pwfile"
-  cat >> "$PGDATA/postgresql.conf" <<'CONF'
+  if [ -s "$TEMPLATE/PG_VERSION" ]; then
+    # The image ships a cluster with migrations applied and clauses indexed (build-template-db.sh).
+    log "preparing PostgreSQL from the image's ready-made database"
+    cp -a "$TEMPLATE" "$PGDATA"
+    chmod 700 "$PGDATA"
+    from_template=true
+  else
+    log "initialising PostgreSQL"
+    pwfile="$(mktemp)"
+    printf '%s\n' "$GEN_DB_PASSWORD" > "$pwfile"
+    initdb -D "$PGDATA" -U dpdp --pwfile="$pwfile" --auth=scram-sha-256 -E UTF8 --locale=C.UTF-8 >/dev/null
+    rm -f "$pwfile"
+    cat >> "$PGDATA/postgresql.conf" <<'CONF'
 # DPDP Lens single-container demo
 listen_addresses = '127.0.0.1'
 port = 5432
 unix_socket_directories = '/tmp'
 CONF
+  fi
 fi
 # Memory settings are rewritten on every boot so small hosts (Render free: 512 MB) can lower them.
 conf="$PGDATA/conf.d"
@@ -79,6 +90,11 @@ log "starting PostgreSQL"
 rm -f "$PGDATA/postmaster.pid"
 pg_ctl -D "$PGDATA" -l "$DATA_DIR/postgres.log" -w -t 60 start >/dev/null
 
+if [ "$from_template" = true ]; then
+  # Replace the template's build-time password with this container's own random one.
+  printf "ALTER ROLE dpdp PASSWORD :'pw';\n" | \
+    PGPASSWORD=dpdp-build-only psql -h 127.0.0.1 -U dpdp -d postgres -q -v ON_ERROR_STOP=1 -v pw="$GEN_DB_PASSWORD" >/dev/null
+fi
 export PGPASSWORD="$GEN_DB_PASSWORD"
 if ! psql -h 127.0.0.1 -U dpdp -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'dpdp_lens'" | grep -q 1; then
   createdb -h 127.0.0.1 -U dpdp dpdp_lens
@@ -109,15 +125,11 @@ export WEB_ORIGIN="${WEB_ORIGIN:-$PUBLIC_BASE_URL}"
 log "public URL: $PUBLIC_BASE_URL"
 
 # --- 4. database setup -----------------------------------------------------------------------
+# Migrations run in the app's startup (a no-op on the ready-made database). Clause indexing (only if
+# missing) and seeding the SAMPLE organisation run in a background thread, so the port opens at once
+# even on a 0.1-CPU free instance; the demo login waits for the seed.
 cd /app/apps/api
-log "applying migrations"
-python -m app.cli migrate
-log "indexing legal clauses"
-python -m app.cli index-clauses || log "WARNING: clause indexing failed; Why? and Ask Lens may be empty."
-if [ "${SEED_DEMO:-true}" = "true" ]; then
-  log "seeding the sample organisation"
-  python -m app.cli seed || log "WARNING: seeding the sample organisation failed."
-fi
+export WARMUP_ON_STARTUP=true
 
 # --- 5. serve ---------------------------------------------------------------------------------
 log "starting the API and web app on port $PORT"

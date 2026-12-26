@@ -21,7 +21,7 @@ seeded "GEHU Fest Committee" (sample). Anything you add may be wiped when the Sp
 
 How this demo differs from the full stack:
 
-* The hosted demo runs in **one container** with **PostgreSQL 16 + pgvector**. The full Docker
+* The hosted demo runs in **one container** with **PostgreSQL 17 + pgvector**. The full Docker
   Compose stack uses **YugabyteDB** (YSQL with pgvector), a separate RQ worker, n8n and Mailpit.
 * Emails are not sent. They appear in the app's demo inbox (email "outbox").
 * Reminders, re-scan monitors and contact purges run on the app's built-in scheduler instead of n8n.

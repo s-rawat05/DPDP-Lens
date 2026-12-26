@@ -98,7 +98,7 @@ def test_system_and_health_need_no_auth(client) -> None:
     assert info["llm_provider"] == "none" and info["llm_model"] is None
     assert info["n8n_enabled"] is False and info["email_mode"] == "outbox"
     h = client.get("/api/health").json()
-    assert h == {"status": "ok", "db": True, "redis": None}
+    assert h == {"status": "ok", "db": True, "redis": None, "warming_up": False}
 
 
 def test_dashboard_for_new_org(signup) -> None:

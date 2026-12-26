@@ -148,7 +148,7 @@ def test_compose_n8n_mounts_workflows_and_entrypoint() -> None:
 
 # --- Dockerfiles, nginx, start scripts, CI ----------------------------------------------------------
 
-@pytest.mark.parametrize("dockerfile", ["apps/api/Dockerfile", "apps/web/Dockerfile", "deploy/hf-space/Dockerfile"])
+@pytest.mark.parametrize("dockerfile", ["apps/api/Dockerfile", "apps/web/Dockerfile", "Dockerfile"])
 def test_dockerfiles_use_optional_ca_secret_and_non_root_user(dockerfile: str) -> None:
     text = (REPO / dockerfile).read_text(encoding="utf-8")
     assert "--mount=type=secret,id=extra_ca,required=false" in text

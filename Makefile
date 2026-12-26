@@ -96,7 +96,7 @@ dev-web: ## Run the Vite dev server on :5173 (proxies /api to :8080)
 	cd apps/web && npm run dev
 
 hf-build: ## Build the single-container Hugging Face Spaces image
-	docker build $(DOCKER_BUILD_FLAGS) -f deploy/hf-space/Dockerfile -t $(HF_IMAGE) .
+	docker build $(DOCKER_BUILD_FLAGS) -t $(HF_IMAGE) .
 
 hf-run: ## Run the Hugging Face image locally on http://localhost:7860
 	docker run --rm -p 7860:7860 $(HF_IMAGE)

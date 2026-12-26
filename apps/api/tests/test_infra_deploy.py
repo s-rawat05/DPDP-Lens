@@ -1,4 +1,4 @@
-"""Infra: Hugging Face Space (deploy/hf-space/) and scripts/deploy_hf_space.py (no network, no upload)."""
+"""Infra: the single-container demo (root Dockerfile, deploy/hf-space/) and scripts/deploy_hf_space.py (no network, no upload)."""
 
 from __future__ import annotations
 
@@ -44,14 +44,14 @@ def test_space_readme_front_matter() -> None:
     assert meta["colorFrom"] in colours and meta["colorTo"] in colours
     assert 0 < len(meta["short_description"]) <= 60
     body = text[match.end():]
-    assert "sample data" in body and "PostgreSQL 16 + pgvector" in body and "YugabyteDB" in body
+    assert "sample data" in body and "PostgreSQL 17 + pgvector" in body and "YugabyteDB" in body
     assert "compliance aid, not legal advice" in body
 
 
 def test_upload_has_space_root_files_and_runtime_data(upload: dict[str, Path]) -> None:
-    assert upload["Dockerfile"] == SPACE_DIR / "Dockerfile"
+    assert upload["Dockerfile"] == REPO / "Dockerfile"
     assert upload["README.md"] == SPACE_DIR / "README.md"
-    for needed in ("legal/clauses.json", "deploy/hf-space/start.sh", "apps/web/package-lock.json",
+    for needed in ("legal/clauses.json", "deploy/hf-space/start.sh", "deploy/hf-space/build-template-db.sh", "apps/web/package-lock.json",
                    "apps/api/pyproject.toml", "rules/taxonomy.yaml", "fixtures/fest_registration_form.json",
                    "scripts/docker/install-extra-ca.sh", "apps/api/app/fix/fonts/OFL-Poppins.txt"):
         assert needed in upload, needed
@@ -89,7 +89,7 @@ def test_gitignore_parser() -> None:
 
 
 def test_stage_copies_exactly_the_upload(tmp_path: Path) -> None:
-    files = {"Dockerfile": SPACE_DIR / "Dockerfile", "legal/clauses.json": REPO / "legal" / "clauses.json"}
+    files = {"Dockerfile": REPO / "Dockerfile", "legal/clauses.json": REPO / "legal" / "clauses.json"}
     deploy.stage(files, tmp_path / "space")
     staged = sorted(p.relative_to(tmp_path / "space").as_posix() for p in (tmp_path / "space").rglob("*") if p.is_file())
     assert staged == ["Dockerfile", "legal/clauses.json"]
@@ -105,7 +105,7 @@ def test_dry_run_needs_no_token(monkeypatch: pytest.MonkeyPatch, capsys: pytest.
 
 
 def test_space_dockerfile_builds_from_text_only_upload() -> None:
-    text = (SPACE_DIR / "Dockerfile").read_text(encoding="utf-8")
+    text = (REPO / "Dockerfile").read_text(encoding="utf-8")
     copies = " ".join(re.findall(r"^COPY .*$", text, flags=re.M))
     assert "COPY legal/clauses.json /app/legal/clauses.json" in text
     assert "COPY legal " not in copies and ".pdf" not in copies
@@ -117,6 +117,8 @@ def test_space_dockerfile_builds_from_text_only_upload() -> None:
                     "DEMO_MODE=true", "LLM_PROVIDER=none", "EMBED_PROVIDER=hash", "OMP_THREAD_LIMIT=1",
                     "PORT=7860"):
         assert setting in text, setting
-    assert "postgresql-16-pgvector" in text and "redis-server" in text and "tesseract-ocr-hin" in text
+    assert "postgresql-17-pgvector" in text and "redis-server" in text and "tesseract-ocr-hin" in text
+    assert "apt.postgresql.org" not in text  # Debian packages only: no third-party apt repository
+    assert "RUN build-template-db" in text  # ready-made database for fast cold starts
     assert "useradd --create-home --uid 1000" in text and "\nUSER user\n" in text
     assert "playwright install --with-deps chromium" in text

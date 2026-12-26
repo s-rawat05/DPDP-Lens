@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1
 #
-# DPDP Lens hosted demo: ONE container for Hugging Face Spaces (Docker SDK, app_port 7860, uid 1000).
-# PostgreSQL 16 + pgvector, Redis, and the API serving the built web app (SERVE_WEB=true) with
-# inline jobs, the in-app email outbox and the built-in scheduler (no n8n, no Mailpit).
+# DPDP Lens hosted demo: ONE container (Render, Hugging Face Spaces or any Docker host; port $PORT,
+# default 7860; uid 1000). PostgreSQL 17 + pgvector, Redis, and the API serving the built web app
+# (SERVE_WEB=true) with inline jobs, the in-app email outbox and the built-in scheduler (no n8n,
+# no Mailpit). The full multi-service stack is docker-compose.yml (apps/api and apps/web images).
 #
-# Build from the REPOSITORY ROOT:
-#   docker build -f deploy/hf-space/Dockerfile -t dpdp-lens-space .
-#   docker run --rm -p 7860:7860 dpdp-lens-space          # then open http://localhost:7860
+# Build from the repository root:
+#   docker build -t dpdp-lens-demo .
+#   docker run --rm -p 7860:7860 dpdp-lens-demo           # then open http://localhost:7860
 # scripts/deploy_hf_space.py uploads the repo with this file as the Space's root Dockerfile; the
 # upload is text only (no PDFs, no fonts), and this file must build from exactly that set:
 #   python scripts/deploy_hf_space.py --stage /tmp/space && docker build /tmp/space
@@ -33,22 +34,21 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright \
     PYTHONPATH=/app/apps/api \
-    PATH=/usr/lib/postgresql/16/bin:$PATH
+    PATH=/usr/lib/postgresql/17/bin:$PATH
 
 COPY scripts/docker/install-extra-ca.sh /usr/local/bin/install-extra-ca
 COPY scripts/docker/pyproject_requirements.py /usr/local/lib/dpdp/pyproject_requirements.py
 
-# PostgreSQL 16 + pgvector come from the PostgreSQL project's apt repository (PGDG); its signing
-# key ships with Debian's postgresql-common. No default cluster is created at build time.
+# PostgreSQL 17 + pgvector 0.8 come straight from Debian 13 (trixie), the base image's release, so
+# the build needs no third-party apt repository. No default cluster is created at build time.
 RUN --mount=type=secret,id=extra_ca,required=false \
     sh /usr/local/bin/install-extra-ca \
  && sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
  && apt-get update \
  && apt-get install -y --no-install-recommends postgresql-common \
- && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
  && sed -i 's/^#\?\s*create_main_cluster.*/create_main_cluster = false/' /etc/postgresql-common/createcluster.conf \
  && apt-get install -y --no-install-recommends \
-      postgresql-16 postgresql-16-pgvector redis-server \
+      postgresql-17 postgresql-17-pgvector redis-server \
       tini tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin fonts-noto-core \
  && rm -rf /var/lib/apt/lists/*
 
@@ -70,8 +70,10 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 
 # Hugging Face runs the container as uid 1000.
 COPY deploy/hf-space/start.sh /usr/local/bin/start-space
-RUN chmod 0755 /usr/local/bin/start-space \
- && useradd --create-home --uid 1000 --shell /bin/bash user
+COPY deploy/hf-space/build-template-db.sh /usr/local/bin/build-template-db
+RUN chmod 0755 /usr/local/bin/start-space /usr/local/bin/build-template-db \
+ && useradd --create-home --uid 1000 --shell /bin/bash user \
+ && mkdir -p /opt/dpdp && chown user:user /opt/dpdp
 
 COPY rules /app/rules
 COPY fixtures /app/fixtures
@@ -113,6 +115,9 @@ ENV APP_ENV=prod \
 
 USER user
 WORKDIR /app/apps/api
+# Ready-made database (migrations + indexed clauses) so a container on a slow free-tier CPU boots
+# in seconds instead of minutes; start.sh copies it on first boot and sets a fresh password.
+RUN build-template-db
 EXPOSE 7860
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \

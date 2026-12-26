@@ -31,7 +31,10 @@ def _redis_ok() -> bool | None:
 
 @router.get("/health", response_model=HealthOut)
 async def health() -> dict[str, Any]:
-    return {"status": "ok", "db": await run_in_threadpool(db_ok), "redis": await run_in_threadpool(_redis_ok)}
+    from app.services.warmup import warming_up
+
+    return {"status": "ok", "db": await run_in_threadpool(db_ok), "redis": await run_in_threadpool(_redis_ok),
+            "warming_up": warming_up()}
 
 
 @router.get("/system", response_model=SystemInfo)

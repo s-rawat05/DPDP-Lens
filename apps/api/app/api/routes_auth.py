@@ -84,6 +84,12 @@ def demo_login(response: Response, db: DbSession) -> dict[str, Any]:
     s = get_settings()
     if not s.demo_mode:
         raise HTTPException(status_code=404, detail="The demo login is turned off.")
+    from app.services.warmup import wait_until_ready
+
+    if not wait_until_ready(timeout=90):  # the demo is still seeding right after a cold start
+        raise HTTPException(status_code=503,
+                            detail="The sample organisation is still being prepared. Please try again in a minute.")
+    db.expire_all()
     user = find_user_by_email(db, s.demo_email)
     org = db.get(Organisation, user.org_id) if user else None
     if user is None or org is None or not org.is_sample:

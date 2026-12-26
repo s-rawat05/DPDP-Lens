@@ -1,5 +1,5 @@
 # Render Blueprint: the single-container DPDP Lens demo (PostgreSQL + pgvector, Redis, API and
-# web app in one image, built from deploy/hf-space/Dockerfile). Click the "Deploy to Render"
+# web app in one image, built from the root Dockerfile). Click the "Deploy to Render"
 # button in README.md, or New -> Blueprint in the Render dashboard and pick this repository.
 #
 # Free plan notes: 512 MB RAM (the demo peaks around 270 MB, PDF export included), the service
@@ -12,7 +12,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    dockerfilePath: ./deploy/hf-space/Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
     autoDeploy: true

@@ -75,6 +75,7 @@ class HealthOut(BaseModel):
     status: str
     db: bool
     redis: bool | None
+    warming_up: bool = False  # single-container demo: clauses/sample org still being prepared
 
 
 class SystemInfo(BaseModel):

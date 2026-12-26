@@ -88,7 +88,7 @@ signal is dropped. If the LLM fails, DPDP Lens falls back to the keyword classif
 
 ## Hosted demo (Render or Hugging Face Spaces)
 
-The hosted demo is one Docker container (`deploy/hf-space/`). It holds PostgreSQL 16 + pgvector,
+The hosted demo is one Docker container (the root `Dockerfile`). It holds PostgreSQL 17 + pgvector,
 Redis, the API and the built web app. Jobs run inline, emails go to an in-app inbox, and reminders run
 on a built-in scheduler. The sample organisation is seeded on every boot.
 
