@@ -11,7 +11,9 @@ Section or Rule, and **Why?** shows the official text.
 
 Built by **Team PRIME ERA**, Graphic Era Hill University, Bhimtal, for CodeBuild 2.0.
 
-**Live demo:** _link added after deployment_ (sample data; click **Try the sample organisation**)
+**Live demo: https://dpdp-lens.onrender.com** (sample data; click **Try the sample organisation**).
+It runs on Render's free plan: after 15 idle minutes it sleeps, so the first visit can take about a minute,
+and every restart starts again from a freshly seeded sample organisation.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/s-rawat05/DPDP-Lens)
 
@@ -97,6 +99,11 @@ on a built-in scheduler. The sample organisation is seeded on every boot.
 2. Sign in with GitHub and approve the Blueprint (`render.yaml`: a free Docker web service in Singapore).
 3. Wait for the first build, which takes about 10–15 minutes. The app is then at
    `https://dpdp-lens.onrender.com`, or a similar name if that one is taken.
+
+A manual **New → Web Service** from this repository also works with Render's defaults: runtime Docker,
+Dockerfile `./Dockerfile` and instance type Free. Optionally add `PG_SHARED_BUFFERS=32MB`.
+The image ships a ready-made database. On a 0.1-CPU free instance it answers health checks about 30 s
+after starting, and the sample organisation is ready a few seconds later.
 
 On the free plan:
 - the service has 512 MB of RAM; the demo peaks around 270 MB, PDF export included;
